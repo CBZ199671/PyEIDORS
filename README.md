@@ -11,7 +11,32 @@
 
 A Python-first EIT framework with a FEniCS Complete Electrode Model (CEM) backend and PyTorch acceleration, designed to be familiar to EIDORS users while enabling modern GPU/differentiable workflows.
 
-SoftwareX manuscript in preparation; citation info will be added after acceptance.
+## Citation
+
+If you use PyEIDORS in your research, please cite the published software paper.
+
+Chen, B.-Z., Lin, Y.-B., Xiang, Y., Zhang, L.-D., Wang, A.-W., Fan, L.-F., Wang, Z.-Y., & Huang, L. (2026).
+PyEIDORS: An open-source python toolkit for EIT forward modeling and reconstruction of simulated and experimental data.
+*SoftwareX, 34*, Article 102704. <https://doi.org/10.1016/j.softx.2026.102704>
+
+<details>
+<summary>BibTeX</summary>
+
+```bibtex
+@article{Chen2026PyEIDORS,
+  author  = {Chen, Bing-Zhou and Lin, Yu-Bin and Xiang, Yang and Zhang, Liu-Deng and
+             Wang, Ao-Wen and Fan, Li-Feng and Wang, Zhong-Yi and Huang, Lan},
+  title   = {{PyEIDORS}: An open-source python toolkit for {EIT} forward modeling
+             and reconstruction of simulated and experimental data},
+  journal = {SoftwareX},
+  year    = {2026},
+  volume  = {34},
+  pages   = {102704},
+  doi     = {10.1016/j.softx.2026.102704}
+}
+```
+
+</details>
 
 ## Affiliation, Laboratory, and Funding
 
