@@ -47,8 +47,8 @@ html[lang=zh-CN] .en,html[lang=en] .zh{display:none}
 <ol class="en"><li>Extract the entire ZIP to a writable local folder such as <code>D:\EIT15</code>. Keep all subfolders together and double-click <b>PyEIDORS.exe</b>.</li>
 <li>Keep both planes, cycle 549, five layers and the reference check enabled. Select <b>Reconstruct</b>. Either plane can also be computed on its own.</li>
 <li>Choose <b>View result</b>. Rotate the layers or inspect relative variance. <b>Open folder</b> shows the interactive page and <code>report.json</code>. For a paired run, open <code>volume.xdmf</code> in ParaView with its HDF5 file beside it.</li></ol>
-<p class="zh">下层从第 116 轮连续计算，上层从第 145 轮连续计算。第 549 轮提供独立数值参照。两端为实际二维反演，中间层为克里金插值，没有跨层电压观测。只想查看已生成的结果时，点击「查看离线预览」。</p>
-<p class="en">The lower and upper histories start at cycles 116 and 145. Cycle 549 has reference fields for validation. The endpoints are independent 2D inversions. Kriging interpolates the interior slices without cross-plane measurements. Choose Preview example for precomputed results.</p>
+<p class="zh">下层从第 116 轮连续计算，上层从第 145 轮连续计算。第 549 轮默认核对二维场。日常使用稳定三邻域。勾选「复现旧插值」可核对历史五层，可能重现斑点。选择「原始单元」可检查着色前的数值场。两端为实际二维反演，中间层为克里金插值，没有跨层电压观测。只想查看已生成的结果时，点击「查看离线预览」。</p>
+<p class="en">The lower and upper histories start at cycles 116 and 145. Cycle 549 verifies both 2D fields. The default uses stable three-site interpolation. Choose Legacy Kriging for the original five layers, including their artifacts. Select Raw cells in the viewer to inspect the numerical field. The endpoints are independent 2D inversions. Kriging interpolates the interior slices without cross-plane measurements. Choose Preview example for precomputed results.</p>
 </section>
 <section id="host"><h2 class="zh">连接 EitHost</h2><h2 class="en">Connect EitHost</h2>
 <p class="zh">首次安装可直接打开 EitHost 的「帮助 → PyEIDORS 使用指南 → 选择后端目录」。完成后点击「打开随包手册」。详见<a href="compatibility.md">版本兼容与恢复</a>。</p>

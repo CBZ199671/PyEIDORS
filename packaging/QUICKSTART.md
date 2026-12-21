@@ -4,6 +4,8 @@
 
 Reconstruct two 2D fields and a five-layer display for Figure 6D, cycle 549. The included example uses 839 frames with 208 voltage channels each. It runs on CPU without EitHost, acquisition hardware, a GPU or a second-generation backend.
 
+The stable three-site default preserves both measured planes. Choose **Raw cells** in the viewer to inspect their values. Select **Legacy Kriging** or add `--archive-kriging` to `--paper` for the original five-plane comparison, including historical artifacts.
+
 ## First run
 
 1. On Windows x64, run **PyEIDORS-1.5.0-Windows-x64-CPU-Setup.exe** or extract the whole CPU ZIP to an empty, writable local directory. Setup defaults to **%LOCALAPPDATA%\Programs\PyEIDORS-1.5**. It includes an isolated Python runtime and the solver. The launcher requires .NET Framework 4.8. The local build is unsigned. Use only trusted packages.

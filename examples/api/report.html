@@ -31,7 +31,7 @@ footer{padding:0 0 34px;text-align:center;color:black}header button{float:right;
 </div>
 <strong data-zh="五层伪三维 · 电导率">Five-plane display · conductivity</strong>
 <img class="wide" src="results/api-measurements/layers.svg" alt="Kriging, five planes">
-<p data-zh="首尾两层来自实测平面的反演，中间三层由克里金插值得到。五层数值和相对方差与归档的绝对误差均在 10⁻⁹ 以内。">Only the endpoints use measured planes. Three interior planes are Kriging estimates. The field and relative variance match the archive within 1e-9 absolute tolerance.</p>
+<p data-zh="上下两平面与归档核对通过。中间三层使用稳定的三邻域克里金插值。程序另算旧八邻域结果与归档比对，绝对误差小于 10⁻⁹。">The measured endpoints match the archive. The three interior layers use stable three-site Kriging. A separate run verifies the original eight-site field and variance to within 10⁻⁹.</p>
 <p class="note" data-zh="时序示例另取下层前六帧，比对逐帧更新与整批处理结果。">The streaming demo separately compares the first six lower-plane updates with a batch solve.</p>
 <a href="results/api-measurements/lower.h5">Lower HDF5</a><a href="results/api-measurements/upper.h5">Upper HDF5</a><a href="results/api-measurements/layers.h5">Layers HDF5</a><a href="results/api-measurements/layers.vtu">Display VTU</a><a href="results/api-stream/last.h5">Stream HDF5</a>
 </section>
@@ -51,7 +51,7 @@ footer{padding:0 0 34px;text-align:center;color:black}header button{float:right;
 <input id="slice" type="range" min="-99" max="99" value="-40" step="1">
 <p><button data-z="-40" data-zh="扰动附近">Near inclusion</button><button data-z="0" data-zh="中部">Middle</button><button data-z="48" data-zh="上部">Upper</button></p>
 <div class="bar"></div><div class="key"><span id="neg"></span><span>0</span><span id="pos"></span></div>
-<p class="note" data-zh="拖动滑块，查看与平面相交的四面体单元。全程使用同一色标。合成目标的中心为 (0.48, 0.18, −0.39)。">The slider intersects the reconstructed tetrahedra. The color scale stays fixed. The synthetic target is centered at (0.48, 0.18, −0.39).</p>
+<p class="note" data-zh="切面按四面体体积加权到节点后连续着色。全程使用同一色标。合成目标的中心为 (0.48, 0.18, −0.39)。">The slice interpolates volume-weighted node values. The color scale stays fixed. The synthetic target is centered at (0.48, 0.18, −0.39).</p>
 </div></div>
 <a href="results/api-3d/reconstruction.h5">Volume HDF5</a><a href="results/api-3d/reconstruction.vtu">Volume VTU</a><a href="results/api-3d/model.npz">Model NPZ</a>
 </section>
@@ -67,29 +67,42 @@ $('lang').onclick=()=>{
 }
 const mesh=/*MESH*/null
 if(mesh){
- const [nodes,cells,values]=mesh, scale=Math.max(...values.map(Math.abs))||1
+ const [nodes,cells,values,nodal]=mesh, scale=Math.max(...values.map(Math.abs))||1
  const c=$('viewer').getContext('2d'), edges=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]
  $('neg').textContent='−'+scale.toPrecision(3);$('pos').textContent='+'+scale.toPrecision(3)
+ function triangle(img,a,b,d){
+   const ux=b[0]-a[0],uy=b[1]-a[1],vx=d[0]-a[0],vy=d[1]-a[1],det=ux*vy-uy*vx
+   if(Math.abs(det)<1e-10)return
+   const x0=Math.floor(Math.min(a[0],b[0],d[0])),x1=Math.ceil(Math.max(a[0],b[0],d[0]))
+   const y0=Math.floor(Math.min(a[1],b[1],d[1])),y1=Math.ceil(Math.max(a[1],b[1],d[1]))
+   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+     const dx=x+.5-a[0],dy=y+.5-a[1],u=(dx*vy-dy*vx)/det,v=(ux*dy-uy*dx)/det
+     if(u< -1e-10||v< -1e-10||u+v>1+1e-10)continue
+     const value=(a[2]+u*(b[2]-a[2])+v*(d[2]-a[2]))/scale
+     const t=Math.min(1,Math.abs(value)),k=4*(y*680+x)
+     img[k]=244-t*(value<0?218:60);img[k+1]=247-t*(value<0?175:208)
+     img[k+2]=248-t*(value<0?102:193);img[k+3]=255
+   }
+ }
  function draw(){
    const z=Number($('slice').value)/100
    $('z').textContent='z = '+z.toFixed(2)
-   c.clearRect(0,0,680,680)
-   cells.forEach((cell,k)=>{
+   const img=c.createImageData(680,680)
+   cells.forEach(cell=>{
      const pts=[]
      for(const [i,j] of edges){
        const a=nodes[cell[i]],b=nodes[cell[j]]
        if((a[2]>z)===(b[2]>z))continue
        const t=(z-a[2])/(b[2]-a[2])
-       pts.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])
+       const value=nodal[cell[i]]+t*(nodal[cell[j]]-nodal[cell[i]])
+       pts.push([340+326*(a[0]+t*(b[0]-a[0])),340-326*(a[1]+t*(b[1]-a[1])),value])
      }
      if(pts.length<3)return
      const center=i=>pts.reduce((r,p)=>r+p[i],0)/pts.length,x=center(0),y=center(1)
      pts.sort((a,b)=>Math.atan2(a[1]-y,a[0]-x)-Math.atan2(b[1]-y,b[0]-x))
-     const v=values[k]/scale,end=v<0?[26,72,146]:[184,39,55]
-     const rgb=[244,247,248].map((a,i)=>Math.round(a+(end[i]-a)*Math.abs(v)))
-     c.fillStyle=c.strokeStyle='rgb('+rgb.join(',')+')';c.lineWidth=1.3
-     c.beginPath();pts.forEach(([x,y])=>c.lineTo(340+x*326,340-y*326));c.closePath();c.fill();c.stroke()
+     for(let n=2;n<pts.length;n++)triangle(img.data,pts[0],pts[n-1],pts[n])
    })
+   c.putImageData(img,0,0)
  }
  $('slice').oninput=draw
  document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{$('slice').value=b.dataset.z;draw()})

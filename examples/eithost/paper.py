@@ -131,8 +131,7 @@ def run(args, compose):
     if (
         block == FINAL
         and not args.plane
-        and (args.layers, args.height, args.neighbors, args.axial_range_factor)
-        == (5, 2.0, 8, 1.0)
+        and (args.layers, args.height, args.axial_range_factor) == (5, 2.0, 1.0)
     ):
         # ColorScaleCenter and ColorScaleRange in the paired archive metadata.
         # These only affect the HTML preview, never the operator or its inputs.
@@ -159,6 +158,16 @@ def run(args, compose):
         quality = [report["planes"][n]["layer_quality"] for n in planes]
         stamps = [case["planes"][n]["acquired_at_utc"] for n in planes]
         mean, var, meta = compose(engine, case, fields, quality, stamps, args)
+        print(
+            "Kriging",
+            meta["interpolation_mode"],
+            "sites",
+            meta["neighborhood_size"],
+            "peak |weight|",
+            meta["max_abs_weight"],
+            "clipped",
+            meta["guarded_values"],
+        )
         report.update(
             kriging=meta,
             exact_source_planes=True,
@@ -167,12 +176,17 @@ def run(args, compose):
 
     # Only now may stored conductivity fields enter the process, for comparison.
     if block == FINAL and not args.no_reference:
-        pair = not args.plane and (
-            args.layers,
-            args.height,
-            args.neighbors,
-            args.axial_range_factor,
-        ) == (5, 2.0, 8, 1.0)
+        pair = (
+            args.archive_kriging
+            and not args.plane
+            and (
+                args.layers,
+                args.height,
+                args.neighbors,
+                args.axial_range_factor,
+            )
+            == (5, 2.0, 8, 1.0)
+        )
         expected = verification_fields(args.archive, planes, pair)
         report["reference_check"] = (
             "archived 2D and 2.5D" if pair else "archived 2D only"

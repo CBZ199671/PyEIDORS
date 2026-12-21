@@ -156,6 +156,8 @@ def capabilities():
         "transports": [TRANSPORT, "file"],
         "commands": list(FORMATS),
         "requiresCanonicalMeshIndex": True,
+        "pseudo3dModes": ["stable", "archive"],
+        "defaultPseudo3dNeighbors": 3,
     }
 
 
@@ -164,7 +166,7 @@ def cli(engine):
     parser.add_argument(
         "--mesh",
         choices=("eithost", "v1"),
-        help="Use the EitHost 2,650-cell disk and historical temporal and Kriging conventions",
+        help="Use the EitHost 2,650-cell disk and calibrated temporal processing",
     )
     subs = parser.add_subparsers(dest="command", required=True)
     subs.add_parser("serve")

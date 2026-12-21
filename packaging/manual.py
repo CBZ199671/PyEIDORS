@@ -11,38 +11,19 @@ from pathlib import Path
 import h5py
 import numpy as np
 
+from pyeidors.api.projection import TriangleRaster, project_cells_to_nodes
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def triangles(nodes, cells, values, mid, span, caption):
-    # One vector path per color. All panels of a quantity share a single scale.
-    coords = np.rint(500 + nodes[:, :2] * [491, -491]).astype(int)
-    points = [f"{x},{y}" for x, y in coords]
-    colors = np.array([[26, 72, 146], [244, 247, 248], [184, 39, 55]])
-    groups = {}
-    for (a, b, c), v in zip(cells, values, strict=True):
-        key = round(float((v - mid) / span) * 48)
-        groups.setdefault(key, []).append(f"M{points[a]}L{points[b]}L{points[c]}Z")
-    parts = [
-        '<svg viewBox="0 0 1000 1000" role="img" aria-label="' + escape(caption) + '">'
-    ]
-    for key, tris in sorted(groups.items()):
-        t = min(abs(key) / 48.0, 1)
-        rgb = np.rint(colors[1] + t * (colors[0 if key < 0 else 2] - colors[1]))
-        color = "#" + "".join(f"{int(c):02x}" for c in rgb)
-        parts.append(
-            f'<path fill="{color}" stroke="{color}" stroke-width="1.1" stroke-linejoin="round" d="{"".join(tris)}"/>'
-        )
-    parts.append(
-        '<circle cx="500" cy="500" r="491" fill="none" stroke="#000000" stroke-width="3"/></svg>'
-    )
+def panel(raster, nodal, mid, caption):
+    uri = raster.data_uri(nodal, mid, 0.023)
     return (
-        "<figure>"
-        + "".join(parts)
-        + "<figcaption>"
-        + escape(caption)
-        + "</figcaption></figure>"
+        f'<figure><svg viewBox="0 0 1000 1000" role="img" aria-label="{escape(caption)}">'
+        f'<image x="9" y="9" width="982" height="982" href="{uri}"/>'
+        '<circle cx="500" cy="500" r="491" fill="none" stroke="#000000" stroke-width="3"/></svg>'
+        f"<figcaption>{escape(caption)}</figcaption></figure>"
     )
 
 
@@ -55,6 +36,7 @@ def build(source):
     if planes.shape != (5, 2650) or len(nodes) != 1398:
         raise ValueError("Expected the measured 2650-cell case and five planes")
     np.testing.assert_allclose(z, np.linspace(-1, 1, 5))
+    raster = TriangleRaster(nodes, cells, size=848)
     images = []
     for i, label in ((0, "lower"), (-1, "upper")):
         with h5py.File(source / (label + ".h5"), "r") as f:
@@ -62,17 +44,15 @@ def build(source):
             np.testing.assert_array_equal(cells, f["cell_connectivity"][:])
             np.testing.assert_allclose(planes[i], f["conductivity"][:])
             images.append(
-                triangles(
-                    nodes,
-                    cells,
-                    change,
+                panel(
+                    raster,
+                    project_cells_to_nodes(nodes, cells, change),
                     0,
-                    0.023,
                     "Lower · 434" if i == 0 else "Upper · 405",
                 )
             )
     layers = [
-        triangles(nodes, cells, field, 1, 0.023, f"z = {depth:g}")
+        panel(raster, project_cells_to_nodes(nodes, cells, field), 1, f"z = {depth:g}")
         for depth, field in zip(z, planes, strict=True)
     ]
     assets = Path(__file__).parent

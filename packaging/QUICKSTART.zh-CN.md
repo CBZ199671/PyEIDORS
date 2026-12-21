@@ -13,6 +13,8 @@
 
 [技术手册](../docs/manual.zh-CN.html) · [API 和一键示例](../docs/API.zh-CN.md) · [后端兼容与切换](../docs/compatibility.zh-CN.md) · [FEniCS 同网格对照](../examples/benchmark/README.zh-CN.md)
 
+默认采用稳定三邻域，查看器的“原始单元”显示原始单元值。需要逐项对照历史五层时勾选“复现旧插值”或在 `--paper` 后加 `--archive-kriging`，此模式可能保留斑点。
+
 ## 从这里开始
 
 在新版 EitHost 中可直接点 **帮助 → PyEIDORS 使用指南 → 选择后端目录**。想从示例代码入手，在 PyEIDORS.exe 中点 **开发示例 → 查看结果** 或双击 `Run-Demos.cmd`。源码用户安装 SDK 后在根目录运行 `python examples/api/demo.py`。结果页含实测比对、三维交互切面和导出文件。

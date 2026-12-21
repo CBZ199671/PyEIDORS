@@ -67,7 +67,11 @@ def package(source_only: bool = False) -> None:
     if (
         report.get("pyeidors") != VERSION
         or report["case"]["block"] != 549
-        or report.get("reference_check") != "archived 2D and 2.5D"
+        or report.get("reference_check") != "archived 2D only"
+        or report["kriging"].get("interpolation_mode") != "stable"
+        or report["kriging"]["neighborhood_size"] != 3
+        or report["kriging"]["guarded_values"] != 0
+        or not report["exact_source_planes"]
         or report.get("tetrahedra") != 31800
     ):
         raise SystemExit("Run the round 549 reference check before packaging.")

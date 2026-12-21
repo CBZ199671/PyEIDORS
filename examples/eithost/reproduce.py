@@ -131,6 +131,7 @@ def compose(engine, case, fields, quality, stamps, args):
                 "axial_range_factor": args.axial_range_factor,
                 "spatial_range_factor": 2.5,
                 "neighborhood_size": args.neighbors,
+                **({"interpolation_mode": "archive"} if args.archive_kriging else {}),
             }
         )
         f["node_coords"], f["cell_connectivity"] = m.nodes, m.cells
@@ -179,7 +180,12 @@ def main():
     p.add_argument("--layers", type=int, choices=range(2, 10), default=5)
     p.add_argument("--height", type=float, default=2.0)
     p.add_argument("--axial-range-factor", type=float, default=1.0)
-    p.add_argument("--neighbors", type=int, choices=(3, 8), default=8)
+    p.add_argument("--neighbors", type=int, choices=(3, 8))
+    p.add_argument(
+        "--archive-kriging",
+        action="store_true",
+        help="Reproduce the historical eight-site interpolation on the paper mesh",
+    )
     p.add_argument(
         "--paper",
         action="store_true",
@@ -192,6 +198,10 @@ def main():
         help="Disable comparison with archived images",
     )
     args = p.parse_args()
+    if args.archive_kriging and (not args.paper or args.plane or args.neighbors == 3):
+        p.error("--archive-kriging requires --paper with two planes and 8 neighbors")
+    if args.neighbors is None:
+        args.neighbors = 8 if args.archive_kriging else 3
     args.output.mkdir(parents=True, exist_ok=True)
     if args.paper:
         from paper import run

@@ -45,6 +45,7 @@ PYTHONPATH=src OPENBLAS_NUM_THREADS=1 .venv/bin/python examples/eithost/reproduc
 | 不打开任何参考场 | `-NoReference` | `--no-reference` |
 | 直接读解压后的实验 Data | `-ArchiveData D:\EIT\Data` | `--archive /path/to/Data` |
 | 改显示参数 | `-Neighbors 3 -Layers 7` | `--neighbors 3 --layers 7` |
+| 复现历史八邻域插值 | `-ArchiveKriging` | `--archive-kriging` |
 
 表中均保留 `-Paper` 或 `--paper`。指定独立输出目录可用 `-OutputDirectory .\results\experiment`，Bash 在命令前设置 `OUTPUT_DIR=results/experiment`。同目录的同名结果会被更新。单层支持下层 116–549、上层 145–549，双层支持 145–549 中时间与质量合格的配对。只有第 549 轮携带独立参考场。修改显示参数后仍可检查二维结果，报告会标明实际验证范围。
 
@@ -66,7 +67,9 @@ PYTHONPATH=src OPENBLAS_NUM_THREADS=1 .venv/bin/python examples/eithost/reproduc
 | 平均 Kalman 增益 | 0.348412323 | 0.344503796 |
 | 由拟合结果计算的质量分数 | 0.779401305 | 0.779401305 |
 
-默认 8 邻点、5 层，高度从 −1 到 1。五层共 13,250 个模型值，最大绝对误差为 1.03×10⁻¹³ 以内，相对方差最大绝对误差为 5.39×10⁻¹² 以内。跨机器验收使用绝对容差 10⁻⁹，方差为 10⁻⁸。两端与各自重建场逐项相同。上述数值来自配套实验的本地原始归档，验证范围限于这个案例。
+默认 5 层、每层 3 个邻域点，z 为 −1 至 1。上下两端逐项保留二维场，中间三层为稳定克里金估计。第 549 轮 z = 0 处，共边单元差的均方根由约 0.005818 降至 0.001168，三个中间层触发局部极值截断的单元由 2,487 个降至 0 个。这是着色前的数值检查，不能据此推断真实空间精度。
+
+默认归档核对覆盖独立二维场。勾选“复现旧插值”，或在 `--paper` 后添加 `--archive-kriging`，可逐项对照历史五层值。保持默认层数与高度时，13,250 个值的最大绝对误差约为 1.03×10⁻¹³，相对方差约为 5.39×10⁻¹²。历史插值可能重现斑点。
 
 | 输出文件 | 内容 |
 |---|---|
@@ -75,7 +78,7 @@ PYTHONPATH=src OPENBLAS_NUM_THREADS=1 .venv/bin/python examples/eithost/reproduc
 | `volume.xdmf`、`volume.h5` | 同目录放置，用 ParaView 打开 XDMF。31,800 个四面体用于显示，相邻层的均值写入体单元，原始面场另外保存 |
 | `index.html`、`report.json` | 交互预览及输入来源、算法参数、误差和实际核对范围 |
 
-网页的“归档色标 σ”采用该轮会话的色标中心与范围，先按三角形面积投影到节点，再在单元内插值着色。悬停读数和极值保留原单元值。“单元 Δσ”直接绘制 σ−1。“相对方差”表示模型内插值的不确定性。显示时的平滑和色标不参与反演。本例比较数值场，不保证其他渲染器、截图和排版逐像素一致。
+网页默认将单元值按面积投影到节点，再做重心插值。“归档色标 σ”采用会话色标，“Δσ”显示相对单位背景的变化量。切换“原始单元”可查看分片常数场，悬停读数和极值始终保留单元原值。ParaView 中可选连续节点场 `display_delta_sigma` 或定量单元场。
 
 ## 在其他程序中复用
 
@@ -87,7 +90,7 @@ import numpy as np
 from pyeidors.eithost import Interpolator, Reconstructor
 
 solver = Reconstructor(paper=True)
-kriging = Interpolator(paper=True)
+kriging = Interpolator()
 planes = []
 with h5py.File("examples/eithost/case/paper_inputs.h5") as data:
     for label in ("lower", "upper"):

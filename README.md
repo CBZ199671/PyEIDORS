@@ -39,7 +39,7 @@ Use [the measured example](examples/api/measurements.py) for the full temporal s
 
 ## Reproduction and limits
 
-Round 549 uses 839 frames across two planes, each with 208 voltage channels. A common mesh has 2,650 triangles per plane. The reference check compares numerical fields. The three intermediate planes are interpolated and contain no additional measurements. Other data need the correct electrode order, units, references and timing. The independent 3D example demonstrates volume inversion using synthetic input.
+Round 549 uses 839 frames across two planes, each with 208 voltage channels. A common mesh has 2,650 triangles per plane. Stable three-site Kriging preserves the measured inputs. The reference check covers both 2D fields. Choose **Raw cells** to inspect cell values or **Legacy Kriging** to reproduce the historical five-plane reference, including its artifacts. The three intermediate planes are interpolated and contain no additional measurements. Other data need the correct electrode order, units, references and timing. The independent 3D example demonstrates volume inversion using synthetic input.
 
 The lightweight CPU solver uses the complete electrode model. It does not load FEniCS. The optional [Docker environment](docs/DOCKER.md) runs the 1.5 CPU stack under `docker-pyeidors-1.5`. Earlier research modules that import FEniCS or PyTorch require their respective environments.
 

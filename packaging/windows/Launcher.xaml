@@ -96,6 +96,7 @@
                 </DockPanel>
                 <DockPanel Grid.Row="2" Grid.ColumnSpan="5" Margin="0,12,0,0">
                   <CheckBox x:Name="Verify" VerticalAlignment="Center" IsChecked="True" FontSize="14"/>
+                  <CheckBox x:Name="ArchiveKriging" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="False" FontSize="14"/>
                   <TextBlock x:Name="GridInfo" FontSize="14" HorizontalAlignment="Right" Foreground="#42616D"/>
                 </DockPanel>
               </Grid>
