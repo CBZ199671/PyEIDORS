@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PyEIDORS 1.5 / EitHost · Installation and Imaging Manual</title>
+<style>
+{{STYLE}}
+</style></head>
+<body>
+<nav><a href="manual.zh-CN.html" onclick="this.hash=location.hash">中文</a><a href="#start">Contents</a><a href="#setup">Install</a><a href="#demo">Demos</a><a href="#api">API</a><a href="#compat">Compatibility</a><a href="start.html">Quick start</a><button onclick="window.print()">Print / PDF</button></nav>
+<section id="start"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="cover"><div class="eyebrow">WINDOWS x64　 /　 PYTHON　 /　 DOCKER</div>
+<h1>PyEIDORS 1.5 and EitHost<br>Installation and Imaging Manual</h1>
+<p>Reconstruct two measured planes and a five-layer display from the included 208-channel data. Check the numerical results against the archive.</p></div>
+<h3>Choose a starting point</h3>
+<table><thead><tr><th style="width:29%">Goal</th><th>First step</th></tr></thead><tbody>
+<tr><td>View measured images</td><td>Extract the Windows CPU edition. Open <code>PyEIDORS.exe</code> and choose <b>Reconstruct</b>. The example runs without hardware or EitHost.</td></tr>
+<tr><td>Acquire or replay data</td><td>Open <code>EitHost.App.exe</code>. Choose <b>Help → PyEIDORS guide</b> to select your backend folder. Acquisition requires hardware.</td></tr>
+<tr><td>Build an application</td><td>Open <b>API demos</b> first. Choose Python objects, the JSON command line or a persistent worker to suit your application.</td></tr>
+</tbody></table>
+<h3>Contents</h3>
+<div class="toc"><a href="#setup"><span>02</span>Installation and first image</a><a href="#host"><span>03</span>Connecting EitHost</a><a href="#demo"><span>04</span>Running the demos</a><a href="#results"><span>05</span>Checking the measured fields</a><a href="#api"><span>06</span>The 2D Python API</a><a href="#stream"><span>07</span>Streams and pseudo-3D</a><a href="#volume"><span>08</span>Volumetric inversion</a><a href="#json"><span>09</span>JSON and file formats</a><a href="#compat"><span>10</span>Compatibility and migration</a><a href="#method"><span>11</span>Solver and CPU comparison</a><a href="#help"><span>12</span>Troubleshooting checklist</a></div>
+<div class="call"><b>Scope.</b> This edition covers PyEIDORS 1.5.0 and EitHost with direct Windows support. The measured example covers 2D and pseudo-3D. The volumetric example uses a separate synthetic data set.</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>01　/　12</b></footer></section>
+<section id="setup"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">02　/　INSTALL</div><h2>Installation and first image</h2>
+<p class="deck">For local use on Windows, start with the CPU edition. Both Windows downloads include the same native CPU solver. Extract one complete package.</p>
+<table><thead><tr><th style="width:34%">Filename suffix</th><th>What you need</th></tr></thead><tbody>
+<tr><td>Windows-x64-CPU.zip</td><td>Windows x64 and .NET Framework 4.8 for the launcher. The bundled Python interpreter and numerical libraries support offline use.</td></tr>
+<tr><td>Windows-x64.zip</td><td>Also contains a Linux/amd64 runtime image. To run it, start Docker Desktop in Linux containers mode.</td></tr>
+<tr><td>EitHost.zip</td><td>The file prefixed with PyEIDORS-1.5.0 contains backend source, the SDK and examples. Obtain the EitHost GUI separately. Use the wheel or Docker scripts.</td></tr>
+<tr><td>py3-none-any.whl</td><td>The SDK for an existing Python project. It includes the mesh. Take the example scripts and measured inputs from the project or backend ZIP.</td></tr>
+</tbody></table>
+<h3>First run</h3>
+<ol><li>Extract the entire package to a writable folder such as <code>D:\EIT\PyEIDORS-1.5</code>. Keep <code>runtime</code>, <code>src</code>, <code>examples</code> and <code>docs</code> together. Close the archive viewer before starting the application.</li>
+<li>Open <code>PyEIDORS.exe</code>. Keep the bundled data, both planes, cycle 549, five display layers and the reference check enabled. Choose <b>中文</b> for Chinese.</li>
+<li>Click <b>Reconstruct</b>. When the archive check passes, click <b>View result</b>. Choose <b>Open folder</b> to access this run's output.</li></ol>
+<div class="grid"><div><h3>Preview or print</h3><p>Choose <b>Preview example</b> for a previously computed report. Choose <b>Manual</b> for this guide. It is formatted for A4 printing.</p></div><div><h3>Save new results</h3><p>New runs go under <code>results</code>. If the package folder is read-only, choose <b>Change folder</b> and select a writable location.</p></div></div>
+<div class="call"><b>Installation note.</b> The local build of the launcher is unsigned. Only open packages from a trusted publisher. For upgrades, test a fresh folder and keep the previous installation and data until the new one has passed its checks.</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>02　/　12</b></footer></section>
+<section id="host"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">03　/　CONNECT</div><h2>Connecting EitHost</h2>
+<p class="deck">EitHost acquires, demodulates, pairs, weights, displays and archives measurements. PyEIDORS handles inversion, temporal updates and two-plane interpolation.</p>
+<h3>Install the GUI</h3>
+<p>Extract the Windows x64 EitHost package. Leave <code>EitHost.App.exe</code> beside the supplied HDF5 and USB2070 libraries. EitHost checks HDF5 access during startup. Install the acquisition driver if you intend to connect hardware. The bundled backend example runs without it.</p>
+<h3>Connect a current EitHost build</h3>
+<ol><li>Open <b>Help → PyEIDORS guide → Select backend folder</b>. Alternatively, open the PyEIDORS settings under real-time imaging and choose the physical runtime.</li>
+<li>Select the trusted folder containing <code>PyEIDORS.exe</code>, <code>pyeidors.backend.json</code> and <code>runtime</code>. Selecting a 1.5 Windows folder directly defaults to the local CPU.</li>
+<li>Wait for the mesh and zero-input checks. Once they pass, EitHost saves the selection. On the next run, start EitHost directly. Open <b>Package guide</b> in Help to read the selected backend's manual.</li></ol>
+<table><thead><tr><th>Mode</th><th>Windows or WSL CPU</th><th>Docker</th></tr></thead><tbody>
+<tr><td>Measured, 2,650 cells</td><td><code>cpu-paper</code></td><td><code>docker-pyeidors-1.5</code></td></tr>
+<tr><td>Legacy mesh, real</td><td><code>cpu-real</code></td><td><code>docker-real</code></td></tr>
+<tr><td>Complex, single</td><td><code>cpu-complex64</code></td><td><code>docker-complex64</code></td></tr>
+<tr><td>Complex, double</td><td><code>cpu-complex128</code></td><td><code>docker-complex128</code></td></tr>
+</tbody></table>
+<p>The first CPU profile is shown as <b>PyEIDORS 1.5 · Windows CPU</b>. End acquisition before changing profiles. For Docker, use the package with the image and start Docker Desktop first.</p>
+<div class="call"><b>If Windows CPU is missing.</b> A host with an older WSL worker interface can use <b>Connect EitHost → Older EitHost versions (WSL2)</b> in the launcher. See page 10. To try imaging without a host, continue to page 4.</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>03　/　12</b></footer></section>
+<section id="demo"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">04　/　EXAMPLES</div><h2>Running the demos</h2>
+<p class="deck">The demos use only bundled measurements and synthetic models. They leave the Data folder selected for acquisition untouched and run independently of EitHost.</p>
+<h3>One-click examples</h3>
+<p>In <code>PyEIDORS.exe</code>, choose <b>API demos → View result</b>. You can also double-click <code>Run-Demos.cmd</code> in the Windows package. In the third section of the report, move the height slider to inspect horizontal sections of the reconstructed volume.</p>
+<h3>Command line</h3>
+<p>Run this command from the extracted folder in Windows PowerShell.</p>
+<pre>.\runtime\win64\python.exe -B .\examples\api\demo.py</pre>
+<p>In a project with the SDK installed and the example directory present, run the following command instead.</p>
+<pre>python examples/api/demo.py --open</pre>
+<p>By default, each run creates <code>results/demo-&lt;timestamp&gt;/</code>. Use <code>--output</code> with a new folder name. A successful run writes <code>index.html</code>, <code>summary.json</code> and the output arrays.</p>
+<h3>Start modifying the examples</h3>
+<table><thead><tr><th style="width:27%">examples/api/</th><th>Experiment</th><th style="width:29%">Main output</th></tr></thead><tbody>
+<tr><td><code>measurements.py</code></td><td>Run the baseline first. Omit the archive check when tuning regularization.</td><td>Two images, layers and relative variance</td></tr>
+<tr><td><code>stream.py</code></td><td>Send six frames in sequence, reset, then run them in a batch.</td><td>Final HDF5 field and consistency check</td></tr>
+<tr><td><code>simulated_2d.py</code></td><td>Change the location, radius or contrast of the target.</td><td>2D images and voltage requests in JSON</td></tr>
+<tr><td><code>volume_3d.py</code></td><td>Move the synthetic sphere and inspect the peak.</td><td>NPZ model and VTU volume</td></tr>
+<tr><td><code>demo.py</code></td><td>Submit the lower plane through standard input to a separate process.</td><td>CLI result and interactive report</td></tr>
+</tbody></table>
+<div class="call"><b>Keep separate runs.</b> The one-click demo creates a new folder each time. Individual scripts reuse fixed filenames. Save a copy or specify another output location before comparing runs.</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>04　/　12</b></footer></section>
+<section id="results"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">05　/　MEASURED DATA</div><h2>Checking the measured fields</h2>
+<p class="deck">Figure 6D uses two separate histories. The recomputed 2D fields share one scale.</p>
+<div class="stats"><div><strong>16 × 13</strong>Channels per frame</div><div><strong>434 + 405</strong>Lower and upper updates</div><div><strong>5 × 2,650</strong>Displayed cell values</div></div>
+<h3>2D inversion · Δσ</h3>
+<div class="pair">{{IMAGES}}</div>
+<div class="scale"><span>−0.023</span><span>0</span><span>+0.023</span></div>
+<p class="small">Lower, cycles 116–549. Upper, cycles 145–549. Blue indicates a decrease and red an increase.</p>
+<h3>Five-plane pseudo-3D display · σ</h3>
+<div class="layers">{{LAYERS}}</div>
+<div class="scale"><span>0.977</span><span>1.000</span><span>1.023</span></div>
+<table class="chart tight"><thead><tr><th>z</th><th>−1</th><th>−0.5</th><th>0</th><th>0.5</th><th>1</th></tr></thead><tbody><tr><td>Mean relative variance</td>{{VARIANCE}}</tr></tbody></table>
+<p>Kriging estimates the three inner planes. Colors center on σ = 1. Preserving inputs gives zero endpoint interpolation variance. Measurement noise may still be present.</p>
+<div class="call"><b>Acceptance.</b> Compare arrays with an absolute tolerance of 10⁻⁹. Rendering can vary.</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>05　/　12</b></footer></section>
+<section id="api"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">06　/　PLANAR API</div><h2>The 2D Python API</h2>
+<p class="deck">For repeated calls, keep a <code>Solver2D</code> instance alive to reuse the model and its state. This first example runs entirely on simulated data.</p>
+<h3>Prepare Python</h3>
+<p>In the Windows edition, use <code>.\runtime\win64\python.exe</code> to run your script directly. In an existing Python 3.10–3.12 virtual environment, install the included wheel.</p>
+<pre>python -m pip install ./sdk/pyeidors-1.5.0-py3-none-any.whl</pre>
+<p class="small">The wheel requires NumPy, SciPy and h5py. Ensure that the dependencies are available during installation. Keep the portable interpreter isolated.</p>
+<h3>Forward model and difference reconstruction</h3>
+<pre>import numpy as np
+from pyeidors.api import Solver2D
+s = Solver2D(method="noser", alpha=0.01)
+xy = s.nodes[s.cells].mean(axis=1)
+inside = np.linalg.norm(xy - [0.2, -0.1], axis=1) &lt; 0.23
+ref = s.forward()
+target = s.forward(1.0 + 0.12 * inside)
+image = s.reconstruct(ref, target)
+print(ref.shape, image.change.shape)  # (208,) (2650,)
+image.save("out/plane.svg")
+image.save("out/plane.h5")</pre>
+<h3>Supply your own measurements</h3>
+<table class="tight"><tbody>
+<tr><td style="width:23%">Channel order</td><td>Use <code>(208,)</code> or <code>(16, 13)</code> in row-major order. Each row of <code>s.channels</code> is a zero-based <code>[I+, I−, V+, V−]</code> tuple. The first is <code>[1, 0, 2, 3]</code>.</td></tr>
+<tr><td>Preparation</td><td>Demodulate, correct gain, select a reference and normalize for drive current. Check channel polarity before passing the voltages to the solver.</td></tr>
+<tr><td>Input mode</td><td><code>amplitude</code> accepts precomputed magnitudes, <code>signed</code> signed real values and <code>complex</code> phasors. The default difference is target minus reference.</td></tr>
+<tr><td>Weights</td><td>Pass <code>weights=w</code> with values between 0 and 1. Zero excludes a channel. Keep at least one channel active.</td></tr>
+</tbody></table>
+<div class="call"><b>Returned fields.</b> Use <code>change</code> for differences, <code>conductivity</code> for the final field and <code>raw_conductivity</code> for the estimate before dynamic filtering. Check units and mesh order before comparing images.</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>06　/　12</b></footer></section>
+<section id="stream"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">07　/　STREAMS</div><h2>Streams and pseudo-3D</h2>
+<p class="deck">Give each measured plane its own reference and state. Match the measurement times before interpolation. Run the following script in the backend package root.</p>
+<pre>import h5py
+from pyeidors.api import Solver2D, Pseudo3D
+s = Solver2D(alpha=0.01, kalman="fast_image", process_noise=0.05)
+planes = []
+with h5py.File("examples/eithost/case/paper_inputs.h5") as f:
+    for name in ("lower", "upper"):
+        g = f[name]
+        field = s.reconstruct_sequence(
+            g["reference"][:], g["target"][:],
+            weights=g["weights"][:], blocks=g["block"][:],
+            stream=name,
+        )
+        planes.append(field)
+display = Pseudo3D(neighbors=8)
+v = display.reconstruct(*planes, layers=5)
+print(v.values.shape)     # (5, 2650)
+v.save("out/layers.h5")
+v.save("out/layers.vtu")</pre>
+<h3>Manage state</h3>
+<ul><li>A single frame is static by default. For streaming use <code>s.reconstruct(ref, frame, stream="lower", block=n)</code> with increasing block numbers. Call <code>s.reset("lower")</code> or pass <code>reset=True</code> for a new reference or experiment.</li>
+<li>Pass targets of shape <code>(F, 208)</code> or <code>(F, 16, 13)</code>. For later chunks of the same sequence, set <code>reset=False</code>. Use <code>iter_sequence</code> for each frame or <code>reconstruct_sequence</code> for rollback on batch failure.</li>
+<li>The included data already use the timing alignment from EitHost. Keep the supplied weights, reference and cycle numbers. Do not repeat the centering delay or skip the filter history.</li></ul>
+<h3>Choose display planes</h3>
+<p>Interpolation uses conductivity by default. Set <code>field="change"</code> for differences. The default z interval is −1 to 1, with spatial range 2.5 and axial range 1.0. For custom heights, supply strictly increasing <code>display_z</code> including both endpoints.</p>
+<div class="call"><b>Interpretation.</b> Five planes yield 31,800 display tetrahedra. More layers refine the display. The acquisition still contains two independent measurement planes.</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>07　/　12</b></footer></section>
+<section id="volume"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">08　/　VOLUME API</div><h2>Volumetric inversion</h2>
+<p class="deck">A volume solve uses a tetrahedral mesh, surface electrodes and measurements across the rings. In this example, a forward simulation creates the data for a spherical perturbation.</p>
+<pre>import numpy as np
+from pyeidors.api import Solver3D
+s = Solver3D.cylinder(electrodes_per_ring=8)
+distance = np.linalg.norm(
+    s.centers - [0.48, 0.18, -0.39], axis=1
+)
+ref = s.forward()
+target = s.forward(1 + 0.1 * (distance &lt; 0.32))
+image = s.reconstruct(ref, target, alpha=0.01)
+image.save("out/reconstruction.vtu")
+image.save("out/reconstruction.h5")</pre>
+<div class="stats"><div><strong>456</strong>Signed voltage channels</div><div><strong>1,440</strong>Tetrahedra</div><div><strong>0.704%</strong>Relative voltage residual</div></div>
+<p class="small">Divide the Euclidean norm of the error in the predicted voltage difference by the norm of the measured difference. Here the forward simulation supplies the “measured” vector. A small residual alone cannot establish localization accuracy on hardware.</p>
+<h3>Use a custom 3D model</h3>
+<table class="tight"><thead><tr><th style="width:35%">Constructor arguments</th><th>Input convention</th></tr></thead><tbody>
+<tr><td><code>nodes</code>, <code>tetrahedra</code></td><td>N × 3 coordinates and T × 4 zero-based tetrahedra. Provide a connected mesh with valid, non-overlapping volumes.</td></tr>
+<tr><td><code>electrode_faces</code><br><code>electrode_ids</code></td><td>K × 3 exterior triangles and K electrode labels numbered from zero. Each face belongs to one electrode.</td></tr>
+<tr><td><code>channels</code></td><td>M × 4 ordered electrode indices. Use M signed real voltages in exactly this order for the reference and target.</td></tr>
+<tr><td><code>current</code>, <code>background</code><br><code>contact_impedance</code></td><td>Positive drive current, background conductivity and contact impedance. Use consistent physical units of m, A, V, S/m and Ω·m².</td></tr>
+</tbody></table>
+<div class="call"><b>Inspect the volume.</b> The demo provides an interactive horizontal slice. Open the VTU file in ParaView for the complete mesh. Hardware experiments require separate calibration of geometry, electrodes and channels.</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>08　/　12</b></footer></section>
+<section id="json"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">09　/　EXCHANGE</div><h2>JSON and file formats</h2>
+<p class="deck">Applications written in C#, MATLAB, Java or other languages can submit voltage arrays to a separate process and read JSON or HDF5. The examples below use a Python environment with the SDK installed.</p>
+<h3>Create a request you can edit</h3>
+<pre>python examples/api/simulated_2d.py
+python -m pyeidors.api --input results/api-synthetic/lower.json --output out/lower.h5</pre>
+<p>Run each command separately. Treat the second command as one line. In a portable Windows package replace <code>python</code> with <code>.\runtime\win64\python.exe</code> in PowerShell.</p>
+<table class="tight"><thead><tr><th>kind</th><th>Request fields</th></tr></thead><tbody>
+<tr><td><code>2d</code></td><td><code>reference</code> and either <code>target</code> or <code>targets</code>. Optional <code>weights</code>, <code>block</code> or <code>blocks</code> and solver <code>options</code>.</td></tr>
+<tr><td><code>pseudo3d</code></td><td><code>lower</code> and <code>upper</code> each contain 2D inputs. Set interpolation parameters in <code>display</code>.</td></tr>
+<tr><td><code>interpolate</code></td><td>Supply <code>nodes</code>, <code>cells</code>, <code>values</code> and optional interpolation <code>options</code>.</td></tr>
+<tr><td><code>3d</code></td><td>Provide a volume <code>model</code>, <code>reference</code>, <code>target</code>, optional weights and <code>options.alpha</code>.</td></tr>
+</tbody></table>
+<h3>Input and return status</h3>
+<p>Omit <code>--input</code> to submit one UTF-8 JSON object on standard input, then close the input stream. Omit <code>--output</code> to read JSON from standard output. On a nonzero exit code, inspect standard error. Each invocation is independent. For stateful filtering, use a persistent worker or a Python object.</p>
+<h3>Choose an output format</h3>
+<table class="tight"><tbody>
+<tr><td>HDF5</td><td>Raw arrays. Read <code>node_coords</code> and <code>cell_connectivity</code> for geometry, <code>conductivity_change</code> for a single image or volume, and <code>display_z</code>, <code>display_layer_values</code> and <code>relative_variance</code> for a display.</td></tr>
+<tr><td>SVG</td><td>Real-valued 2D changes or pseudo-3D slices. Open the file in a browser.</td></tr>
+<tr><td>VTU</td><td>Unstructured grid. A pseudo-3D display exports cells between planes. Read HDF5 for exact plane values. A volume solve exports the recovered tetrahedral field.</td></tr>
+</tbody></table>
+<div class="call"><b>File conventions.</b> This table describes the SDK's <code>.save()</code> method. Native EitHost archives and worker exchange files have their own schemas.</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>09　/　12</b></footer></section>
+<section id="compat"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">10　/　COMPATIBILITY</div><h2>Compatibility and migration</h2>
+<p class="deck">Identify the runtime your host can start. Keep the old installation and experiment library until you have tested the new backend against a known input.</p>
+<h3>Use 1.5 with an older host</h3>
+<ol><li>For an EitHost build with a WSL worker interface, start Docker Desktop in Linux containers mode and enable integration with your WSL2 Ubuntu distribution. Ubuntu needs Python 3.10 or later.</li>
+<li>Extract the 1.5 Windows package with the image. In the launcher select <b>Connect EitHost → Older EitHost versions (WSL2) → Set up backend</b>. Specify your distribution if several are present.</li>
+<li>After self-test, save your work and close EitHost. Click <b>Choose and start EitHost</b> and select the original <code>EitHost.App.exe</code>. The launcher passes a separate connection configuration for this process.</li></ol>
+<p class="small">The public EitHost.Core test baseline was commit f16d38c. A classic Docker image on its own still needs a worker and a manifest. Hosts predating worker support need an upgrade.</p>
+<h3>How current hosts identify backends</h3>
+<table><thead><tr><th style="width:34%">Manifest or runtime</th><th>Expected behavior</th></tr></thead><tbody>
+<tr><td>Legacy, no version</td><td>Preserve the existing commands and precision. WSL and Nix projects use their original installation and environment.</td></tr>
+<tr><td><code>pyeidors-1.5-win64</code></td><td>Use the embedded interpreter. The 2,650-cell profiles also check the node count and zero response.</td></tr>
+<tr><td><code>pyeidors-worker-v1</code></td><td>Start the fixed worker using the default profile. Check protocol 1, memory transport and three imaging commands.</td></tr>
+<tr><td>Unsupported major or missing capability</td><td>Stop selection and keep the previous configuration. Review the diagnostic and use a matching version.</td></tr>
+</tbody></table>
+<div class="call"><b>Backend authors.</b> See <code>docs/compatibility.md</code>. Use <code>doctor</code> for self-test and <code>serve</code> for persistent requests. Flush each complete message immediately. Test each implementation with real inputs.</div>
+<p class="small">To roll back, stop acquisition and select the previous folder and profile. Before replaying an existing experiment, check the mesh indices, real or complex precision and reference settings.</p>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>10　/　12</b></footer></section>
+<section id="method"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">11　/　NUMERICS</div><h2>Solver and CPU comparison</h2>
+<p class="deck">Windows CPU and the slim Docker environment run the same finite-element implementation. Docker provides a portable Linux runtime. Windows users can run the CPU edition directly.</p>
+<h3>Model and inversion</h3>
+<p>The complete electrode model includes contact impedance and an electrode potential constraint. P1 potentials are piecewise linear. DG0 conductivity is constant within each cell. The 1.5 solver uses NumPy and SciPy to assemble and solve sparse systems. Reciprocity lets it reuse 16 excitation fields. Classic FEniCS research scripts still require the original environment.</p>
+<p>The measured case uses a normalized disk of mesh size 0.08 with 1,398 nodes and 2,650 triangles. Electrodes start at +Y and follow counterclockwise order. Background conductivity is 1, contact impedance is 0.01 and the weighted NOSER regularization coefficient is 0.01.</p>
+<div class="call"><b>Linearized difference equation</b>　<span class="metric">(Jᵀ W J + λ R) Δσ = Jᵀ W d</span><br>The voltage difference d is target minus reference. W contains channel weights and J is the background Jacobian. The measured profile uses the square root of the weighted normal matrix diagonal for the NOSER regularizer.</div>
+<h3>Paired CPU comparison</h3>
+<p class="small">Both runs used the original Linux image and the same Python process, single-threaded BLAS and OpenMP, and double precision. They alternated after warm-up, with matching node and cell order, contact parameters and voltages.</p>
+<table class="chart"><thead><tr><th>Operation</th><th>Classic FEniCS</th><th>1.5 CPU</th><th>Statistic</th></tr></thead><tbody>
+<tr><td>16 forward drives</td><td>6.226 ms</td><td>3.918 ms</td><td>Median of 9</td></tr>
+<tr><td>Rebuild Jacobian</td><td>966.244 ms</td><td>15.503 ms</td><td>Median of 3</td></tr>
+<tr><td>Cached inverse core</td><td>0.0959 ms</td><td>0.0904 ms</td><td>9 batches, median</td></tr>
+</tbody></table>
+<p>Maximum absolute differences were 2.93 × 10⁻¹⁵ for homogeneous voltages and 1.86 × 10⁻¹⁶ for the Jacobian. With the same static weighted inverse, the maximum difference in conductivity change across the two planes was 4.74 × 10⁻¹⁵.</p>
+<div class="call"><b>Interpretation.</b> The cached inverse times are close. Timing excludes startup, acquisition, transport, filtering, interpolation and display. Jacobian speedup cannot predict system frame rate or accuracy on other hardware or meshes.</div>
+<p class="small">See <code>examples/benchmark/README.md</code> to repeat the comparison. Only this benchmark requires a cached classic image.</p>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>11　/　12</b></footer></section>
+<section id="help"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
+<div class="eyebrow">12　/　CHECKLIST</div><h2>Troubleshooting checklist</h2>
+<p class="deck">First run the bundled example. Record the software version, selected profile and first error. A known input helps distinguish installation problems from data or interface errors.</p>
+<table class="tight"><thead><tr><th style="width:29%">Symptom</th><th>What to check first</th></tr></thead><tbody>
+<tr><td>Application does not start</td><td>Check the x64 platform, full extraction, DLLs and folder permissions. Keep the EitHost libraries with its EXE. Save work and exit normally before an upgrade.</td></tr>
+<tr><td>No Windows CPU option</td><td>Check whether your host offers direct Windows support. Follow page 10 for an older host or use a compatible release.</td></tr>
+<tr><td>Missing manifest or failed checks</td><td>Select the folder containing <code>pyeidors.backend.json</code>. Confirm that you have the Windows package and selected its actual root. Open the launcher log or EitHost System Log.</td></tr>
+<tr><td>Docker unavailable</td><td>Start Docker Desktop in Linux containers mode and check the image package. Use Windows CPU for local operation without Docker.</td></tr>
+<tr><td>Archive mismatch</td><td>Check the plane pair, cycle, reference, weights, update counts, mesh and difference direction. Custom layer counts cannot be compared directly with the five-plane reference.</td></tr>
+<tr><td>Cannot load custom data</td><td><b>Select Data</b> expects the matching experiment archive and a Data folder with <code>runs</code>. Use EitHost or the array interfaces on pages 6–9 for other experiments. Verify the channel order.</td></tr>
+<tr><td>Write or replay failed</td><td>Check space and write permissions. Try a short local ASCII path. An SDK HDF5 image alone cannot serve as a complete experiment library.</td></tr>
+</tbody></table>
+<h3>Three release checks</h3>
+<ol><li><b>Backend.</b> Run both planes at cycle 549 with five layers. Confirm the reference comparison passes.</li>
+<li><b>Standalone API.</b> Generate the report and summary. Inspect a volume section and open the HDF5 output.</li>
+<li><b>Host.</b> Select the package and pass self-test. Restart to confirm the profile and folder remain selected. Verify acquisition, calibration and throughput separately on target hardware.</li></ol>
+<div class="call"><b>Further reading.</b> See <code>docs/start.html</code> for setup, <code>docs/API.md</code> for parameters and exports, and <code>docs/eithost-1.5.md</code> and <code>docs/compatibility.md</code> for integration. See <code>examples/eithost/README.md</code> for data provenance and reproduction instructions.</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>12　/　12</b></footer></section>
+</body></html>

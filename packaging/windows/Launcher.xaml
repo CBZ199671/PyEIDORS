@@ -1,0 +1,152 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PyEIDORS 1.5" Width="850" Height="640" MinWidth="786" MinHeight="505"
+        Background="#F4F7F7" FontFamily="Times New Roman, Microsoft YaHei UI" FontSize="15"
+        Foreground="#163642" WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#CDDBDD"/>
+      <Setter Property="Foreground" Value="#16475A"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="15,8"/>
+      <Setter Property="MinHeight" Value="36"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button">
+          <Border x:Name="Edge" CornerRadius="6" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="#21A18F"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Edge" Property="Opacity" Value="0.72"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Edge" Property="Opacity" Value="0.46"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#09675E"/><Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="#09675E"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="MinWidth" Value="135"/>
+    </Style>
+    <Style TargetType="ComboBox"><Setter Property="MinHeight" Value="35"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="9,4"/></Style>
+    <Style TargetType="TextBox"><Setter Property="BorderBrush" Value="#BECDCF"/><Setter Property="MinHeight" Value="35"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="8,4"/></Style>
+    <Style x:Key="Caption" TargetType="TextBlock"><Setter Property="Foreground" Value="#42616D"/><Setter Property="Margin" Value="0,0,0,7"/><Setter Property="FontSize" Value="14"/></Style>
+    <Style x:Key="Card" TargetType="Border"><Setter Property="Padding" Value="21,17"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#D6E2E4"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/></Style>
+  </Window.Resources>
+  <DockPanel Background="#F4F7F7" LastChildFill="True">
+    <Border DockPanel.Dock="Top" Background="#11383F" Padding="28,15">
+      <Grid>
+        <StackPanel Orientation="Horizontal">
+          <Viewbox Width="45" Height="45" Margin="0,0,14,0">
+            <Canvas Width="48" Height="48">
+              <Ellipse Canvas.Top="3" Canvas.Left="3" Width="42" Height="42" Stroke="#76E3CD" StrokeThickness="3" StrokeDashArray="1.7,1.05"/>
+              <Path Data="M 9,24 L 16,24 L 20,15 L 26,33 L 31,19 L 34,24 L 39,24" Stroke="#F5FDFD" StrokeThickness="2.5" StrokeLineJoin="Round"/>
+            </Canvas>
+          </Viewbox>
+          <TextBlock Text="PyEIDORS" VerticalAlignment="Center" FontWeight="Bold" FontSize="29" Foreground="#FFFFFF"/>
+          <Border Background="#245961" CornerRadius="5" VerticalAlignment="Center" Margin="10,0,16,0" Padding="8,3"><TextBlock Text="1.5" Foreground="#BDFAE9" FontSize="16" FontWeight="Bold"/></Border>
+          <TextBlock x:Name="AppSubtitle" Foreground="#C1DADD" VerticalAlignment="Center"/>
+        </StackPanel>
+        <Button x:Name="Language" HorizontalAlignment="Right" Background="#1B4750" BorderBrush="#53777A" Foreground="White" MinWidth="81" MinHeight="30" Padding="12,4"/>
+      </Grid>
+    </Border>
+    <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="#D3E1E3" BorderThickness="0,1,0,0" Padding="30,13">
+      <DockPanel>
+        <Button x:Name="Details" DockPanel.Dock="Right" Padding="14,5" MinHeight="31" Margin="18,0,0,0"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="Status" FontSize="14" Foreground="#285963" TextTrimming="CharacterEllipsis"/>
+          <ProgressBar x:Name="Progress" Margin="0,8,0,0" Height="5" BorderThickness="0" Minimum="0" Maximum="100" Background="#E0EDEC" Foreground="#139580"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="30,19,30,15">
+        <DockPanel>
+          <Button x:Name="Manual" DockPanel.Dock="Right" Margin="8,0,0,0" MinHeight="32" Padding="12,5"/>
+          <Button x:Name="Demos" DockPanel.Dock="Right" Margin="8,0,0,0" MinHeight="32" Padding="12,5"/>
+          <Button x:Name="Guide" DockPanel.Dock="Right" HorizontalAlignment="Right" MinHeight="32" Padding="14,5"/>
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="Experiment" Margin="0,0,8,0" Padding="19,7"/>
+            <Button x:Name="Host" Padding="19,7"/>
+          </StackPanel>
+        </DockPanel>
+        <StackPanel x:Name="ImagingPane" Margin="0,14,0,0">
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,12">
+                <Border DockPanel.Dock="Right" Background="#E5F4EE" CornerRadius="5" Padding="9,4">
+                  <TextBlock x:Name="Offline" Foreground="#0C665C" FontSize="14"/>
+                </Border>
+                <TextBlock x:Name="ImageTitle" VerticalAlignment="Center" FontSize="21" FontWeight="SemiBold"/>
+              </DockPanel>
+              <Grid x:Name="Settings">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="184"/><ColumnDefinition Width="16"/><ColumnDefinition Width="126"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <StackPanel Grid.Column="0"><TextBlock x:Name="ViewCaption" Style="{StaticResource Caption}"/><ComboBox x:Name="Mode" SelectedIndex="0"><ComboBoxItem x:Name="Pair"/><ComboBoxItem x:Name="Lower"/><ComboBoxItem x:Name="Upper"/></ComboBox></StackPanel>
+                <StackPanel Grid.Column="2"><TextBlock x:Name="RoundCaption" Style="{StaticResource Caption}"/><TextBox x:Name="Round" Text="549" MaxLength="3" FontSize="17"/></StackPanel>
+                <StackPanel Grid.Column="4"><TextBlock x:Name="SliceCaption" Style="{StaticResource Caption}"/><ComboBox x:Name="Layers" SelectedIndex="3"><ComboBoxItem>2</ComboBoxItem><ComboBoxItem>3</ComboBoxItem><ComboBoxItem>4</ComboBoxItem><ComboBoxItem>5</ComboBoxItem><ComboBoxItem>6</ComboBoxItem><ComboBoxItem>7</ComboBoxItem><ComboBoxItem>8</ComboBoxItem><ComboBoxItem>9</ComboBoxItem></ComboBox></StackPanel>
+                <DockPanel Grid.Row="1" Grid.ColumnSpan="5" Margin="0,14,0,0">
+                  <Button x:Name="ResetSource" DockPanel.Dock="Right" Margin="8,0,0,0" MinHeight="34" Padding="12,4"/>
+                  <Button x:Name="ChooseSource" DockPanel.Dock="Right" Margin="8,0,0,0" MinHeight="34" Padding="12,4"/>
+                  <TextBox x:Name="Source" IsReadOnly="True" Background="#F6FAFA" Foreground="#345C65" FontSize="14"/>
+                </DockPanel>
+                <DockPanel Grid.Row="2" Grid.ColumnSpan="5" Margin="0,12,0,0">
+                  <CheckBox x:Name="Verify" VerticalAlignment="Center" IsChecked="True" FontSize="14"/>
+                  <TextBlock x:Name="GridInfo" FontSize="14" HorizontalAlignment="Right" Foreground="#42616D"/>
+                </DockPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="0,12,0,0" Padding="20,13">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="OutputChooser" DockPanel.Dock="Right" Padding="12,4" MinHeight="30" Margin="12,0,0,0"/>
+                <TextBlock x:Name="Output" VerticalAlignment="Center" FontSize="14" Foreground="#42616D" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+              <TextBlock x:Name="ImageHelp" Foreground="#476771" FontSize="14" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+          <DockPanel Margin="0,14,0,0">
+            <Button x:Name="Run" Style="{StaticResource Primary}" DockPanel.Dock="Right" Margin="10,0,0,0"/>
+            <Button x:Name="OpenResult" DockPanel.Dock="Right" IsEnabled="False" Margin="10,0,0,0"/>
+            <Button x:Name="OpenFolder" DockPanel.Dock="Right" IsEnabled="False"/>
+            <Button x:Name="Preview" HorizontalAlignment="Left"/>
+          </DockPanel>
+        </StackPanel>
+        <StackPanel x:Name="HostPane" Visibility="Collapsed" Margin="0,14,0,0">
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock x:Name="HostTitle" FontSize="21" FontWeight="SemiBold"/>
+              <TextBlock x:Name="HostHelp" TextWrapping="Wrap" Foreground="#42616D" Margin="0,10,0,15" LineHeight="22"/>
+              <DockPanel>
+                <Button x:Name="CopyRoot" DockPanel.Dock="Right" Margin="10,0,0,0" Style="{StaticResource Primary}"/>
+                <TextBox x:Name="PackageRoot" IsReadOnly="True" VerticalContentAlignment="Center"/>
+              </DockPanel>
+              <TextBlock x:Name="DirectInfo" TextWrapping="Wrap" Foreground="#42616D" Margin="0,12,0,0" LineHeight="22"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+            <Expander x:Name="Legacy" IsExpanded="False" FontSize="15">
+              <StackPanel>
+                <TextBlock x:Name="DistroCaption" Style="{StaticResource Caption}" Margin="0,14,0,5"/>
+                <DockPanel><Button x:Name="PrepareHost" Style="{StaticResource Primary}" DockPanel.Dock="Right" Margin="12,0,0,0"/>
+                  <TextBox x:Name="Distro"/>
+                </DockPanel>
+                <TextBlock x:Name="InstallInfo" TextWrapping="Wrap" Margin="0,10,0,0" FontSize="14" Foreground="#42616D"/>
+                <TextBlock x:Name="HostData" TextWrapping="Wrap" Margin="0,7,0,11" LineHeight="20"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                  <Button x:Name="HostConfig" IsEnabled="False" Margin="0,0,10,0"/>
+                  <Button x:Name="LaunchHost" IsEnabled="False" Style="{StaticResource Primary}"/>
+                </StackPanel>
+              </StackPanel>
+            </Expander>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

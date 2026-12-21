@@ -1,0 +1,14 @@
+# The CPU backend needs the same three pinned numerical wheels on each host.
+# No application state, source tree or experimental data enter the image.
+FROM python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+LABEL org.opencontainers.image.title="PyEIDORS 1.5 EitHost CPU runtime" \
+      org.opencontainers.image.version="1.5.0" \
+      org.opencontainers.image.source="https://github.com/CBZ199671/PyEIDORS" \
+      io.pyeidors.runtime="eithost-1.5.0-cpu"
+ENV VIRTUAL_ENV=/opt/final_venv PATH=/opt/final_venv/bin:$PATH \
+    PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+COPY requirements-eithost.txt /opt/requirements-eithost.txt
+RUN /usr/local/bin/python -m venv --without-pip "$VIRTUAL_ENV" \
+ && /usr/local/bin/python -m pip --disable-pip-version-check --python "$VIRTUAL_ENV" install --only-binary=:all: --no-cache-dir --no-compile -r /opt/requirements-eithost.txt \
+ && python -c "import numpy, scipy.sparse.linalg, h5py; print(numpy.__version__, scipy.__version__, h5py.__version__)"
+WORKDIR /tmp

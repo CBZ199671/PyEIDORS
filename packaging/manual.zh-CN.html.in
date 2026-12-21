@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PyEIDORS 1.5 / EitHost · 安装与成像技术手册</title>
+<style>
+{{STYLE}}
+</style></head>
+<body>
+<nav><a href="manual.html" onclick="this.hash=location.hash">English</a><a href="#start">目录</a><a href="#setup">安装</a><a href="#demo">示例</a><a href="#api">API</a><a href="#compat">兼容</a><a href="start.html?lang=zh">入门</a><button onclick="window.print()">打印 / 存为 PDF</button></nav>
+<section id="start"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="cover"><div class="eyebrow">WINDOWS x64　 /　 PYTHON　 /　 DOCKER</div>
+<h1>PyEIDORS 1.5<br>与 EitHost 成像技术手册</h1>
+<p>用随包的 208 通道数据完成一次可核对的二维与伪三维重构。</p></div>
+<h3>先选一条使用路线</h3>
+<table><thead><tr><th style="width:28%">我想做什么</th><th>从哪里开始</th></tr></thead><tbody>
+<tr><td>看实测成像结果</td><td>解压 Windows CPU 包，打开 <code>PyEIDORS.exe</code>，点击<b>开始重构</b>。无需设备或上位机。</td></tr>
+<tr><td>采集、配对或回放</td><td>打开 <code>EitHost.App.exe</code>，在<b>帮助 → PyEIDORS 使用指南</b>中选择后端目录。采集需另备硬件。</td></tr>
+<tr><td>接入自己的程序</td><td>先点<b>开发示例</b>看输入和结果，再使用 Python 对象、命令行 JSON 或常驻 worker。</td></tr>
+</tbody></table>
+<h3>按任务查阅</h3>
+<div class="toc"><a href="#setup"><span>02</span>安装与第一次成像</a><a href="#host"><span>03</span>连接 EitHost</a><a href="#demo"><span>04</span>运行开发示例</a><a href="#results"><span>05</span>核对二维与伪三维结果</a><a href="#api"><span>06</span>二维 Python API</a><a href="#stream"><span>07</span>时序与双平面插值</a><a href="#volume"><span>08</span>三维体反演</a><a href="#json"><span>09</span>JSON 调用与文件格式</a><a href="#compat"><span>10</span>版本兼容与迁移</a><a href="#method"><span>11</span>求解方法与性能对照</a><a href="#help"><span>12</span>故障处理与验收</a></div>
+<div class="call"><b>适用范围　</b>本册对应 PyEIDORS 1.5.0 和具备 Windows 直连入口的 EitHost。实测案例覆盖二维与双平面伪三维。三维体反演使用独立的合成算例。</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>01　/　12</b></footer></section>
+<section id="setup"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">02　/　INSTALL</div><h2>安装与第一次成像</h2>
+<p class="deck">只在 Windows 上本地运行时，选 CPU 包即可。两个 Windows 包提供相同的本机求解器，选其中一个完整解压。</p>
+<table><thead><tr><th style="width:35%">下载文件的名称</th><th>使用条件</th></tr></thead><tbody>
+<tr><td><b>Windows-x64-CPU.zip</b></td><td>推荐。Windows x64，启动器使用 .NET Framework 4.8。内含隔离的 Python 和数值依赖，可离线运行。</td></tr>
+<tr><td><b>Windows-x64.zip</b></td><td>额外含 Linux/amd64 环境镜像。选择 Docker 路线时需已启动的 Docker Desktop 和 Linux 容器。</td></tr>
+<tr><td><b>EitHost.zip</b>（后端源码）</td><td>文件名前缀为 PyEIDORS-1.5.0。内有源码、SDK 和示例，不含 EitHost GUI。可安装 wheel 或使用 Docker 脚本。</td></tr>
+<tr><td><b>py3-none-any.whl</b></td><td>给已有 Python 项目的 SDK。网格随包提供。实测输入和独立脚本从项目或后端压缩包取得。</td></tr>
+</tbody></table>
+<h3>第一次运行</h3>
+<ol><li>在本机可写目录完整解压，例如 <code>D:\EIT\PyEIDORS-1.5</code>。保留同级的 <code>runtime</code>、<code>src</code>、<code>examples</code> 和 <code>docs</code>，避免在压缩包查看器中直接启动。</li>
+<li>双击 <code>PyEIDORS.exe</code>，可在右上角切换到中文。保留内置数据、上下两层、第 549 轮、5 层显示和归档比对选项。</li>
+<li>点<b>开始重构</b>。确认状态栏提示归档数值比对通过，点<b>查看结果</b>。点击<b>打开目录</b>可找到本次生成的结果。</li></ol>
+<div class="grid"><div><h3>仅查看或打印</h3><p>启动器的预览入口可打开随包预先计算的结果。<b>技术手册</b>打开本册，浏览器可打印为 A4。</p></div><div><h3>重新计算</h3><p>计算结果默认写入解压目录下的 <code>results</code>。目录不可写时用<b>更改目录</b>选择本机输出位置。</p></div></div>
+<div class="call gold"><b>信任与更新　</b>本地构建的启动器未签名。只从可信发布者取得软件。升级时先解压到新目录并运行示例，保留原安装和数据以便切回。</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>02　/　12</b></footer></section>
+<section id="host"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">03　/　CONNECT</div><h2>连接 EitHost</h2>
+<p class="deck">EitHost 负责采集、解调、配对、质量权重、显示和归档。PyEIDORS 负责反演、动态更新与双平面插值。两者可以独立更新。</p>
+<h3>安装上位机</h3>
+<p>完整解压 EitHost Windows x64 发行包，保持 <code>EitHost.App.exe</code> 与 HDF5、USB2070 等随附库在同一目录。不要只复制 EXE。启动时程序会检查 HDF5 读写。连接采集卡还需安装设备驱动，后端示例本身无需采集卡。</p>
+<h3>在新版 EitHost 中连接</h3>
+<ol><li>打开 <span class="path">帮助 → PyEIDORS 使用指南 → 选择后端目录</span>。指南默认显示英文，点<b>中文</b>切换。也可打开实时成像的<b>逆问题 · PyEIDORS</b>，在<b>物理运行环境</b>中选择所需路线。</li>
+<li>选择同时含有 <code>PyEIDORS.exe</code>、<code>pyeidors.backend.json</code> 与 <code>runtime</code> 的可信目录。直接选择 1.5 Windows 目录默认使用本机 CPU。</li>
+<li>等待零差分和网格检查。成功后保存选择，以后直接打开 EitHost。重新进入<b>帮助</b>可打开所选包的本地手册。</li></ol>
+<table><thead><tr><th>工作模式</th><th>Windows / WSL CPU 标识</th><th>Docker 标识</th></tr></thead><tbody>
+<tr><td>实测 2,650 单元</td><td><code>cpu-paper</code></td><td><code>docker-pyeidors-1.5</code></td></tr>
+<tr><td>一代网格实值</td><td><code>cpu-real</code></td><td><code>docker-real</code></td></tr>
+<tr><td>复数单精度</td><td><code>cpu-complex64</code></td><td><code>docker-complex64</code></td></tr>
+<tr><td>复数双精度</td><td><code>cpu-complex128</code></td><td><code>docker-complex128</code></td></tr>
+</tbody></table>
+<p class="small">第一行对应界面中的 PyEIDORS 1.5 · Windows CPU。切换路线前结束采集。Docker 模式建议选择含镜像的包，并先启动 Docker Desktop。</p>
+<div class="call"><b>没有 Windows CPU 选项　</b>旧版若支持 WSL worker，可在启动器的<b>连接 EitHost</b>中展开旧版兼容设置，按第 10 页准备。仅体验成像时可直接运行后端示例。</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>03　/　12</b></footer></section>
+<section id="demo"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">04　/　EXAMPLES</div><h2>运行开发示例</h2>
+<p class="deck">示例使用随包的测量摘录与合成模型。它们不会读取在启动器里另行选中的实验目录，也不会去启动 EitHost。</p>
+<h3>一键入口</h3>
+<p>在 <code>PyEIDORS.exe</code> 中点<b>开发示例 → 查看结果</b>。也可在 Windows 包的根目录双击 <code>Run-Demos.cmd</code>。打开结果页后，滚动到第三部分，拖动滑块查看不同高度的三维截面。</p>
+<h3>从命令行进入</h3>
+<p>切到解压目录。Windows PowerShell 直接使用包内 Python。</p>
+<pre>.\runtime\win64\python.exe -B .\examples\api\demo.py</pre>
+<p>已安装 SDK 的开发环境可使用以下命令。示例树需要保留在项目中。</p>
+<pre>python examples/api/demo.py --open</pre>
+<p class="small">默认新建 <code>results/demo-时间戳/</code>。指定 <code>--output</code> 时传入一个尚不存在的目录。成功后生成 <code>index.html</code>、<code>summary.json</code> 和各组输出文件。</p>
+<h3>对照源码修改输入</h3>
+<table><thead><tr><th style="width:27%">examples/api/</th><th>可以尝试的修改</th><th style="width:29%">主要结果</th></tr></thead><tbody>
+<tr><td><code>measurements.py</code></td><td>先按原值运行，再调整正则化；修改参数后应关闭归档比对。</td><td>两幅二维图、层值和相对方差</td></tr>
+<tr><td><code>stream.py</code></td><td>将前六帧逐帧送入，再复位并批量处理。</td><td>末帧 HDF5 及一致性检查</td></tr>
+<tr><td><code>simulated_2d.py</code></td><td>改变目标位置、半径和对比度。</td><td>二维图与 JSON 电压样本</td></tr>
+<tr><td><code>volume_3d.py</code></td><td>移动合成球，观察三维重构峰值。</td><td>模型 NPZ、体网格 VTU</td></tr>
+<tr><td><code>demo.py</code></td><td>从外部进程发送下层 JSON 请求。</td><td>CLI 结果和交互式报告</td></tr>
+</tbody></table>
+<div class="call"><b>结果管理　</b>一键示例每次新建目录。单独运行各脚本时，固定路径下的同名文件会更新。需要多次对比时先指定新的输出目录或保留上一轮结果。</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>04　/　12</b></footer></section>
+<section id="results"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">05　/　MEASURED DATA</div><h2>核对二维与伪三维结果</h2>
+<p class="deck">图 6D 第 549 轮来自两路独立时序。以下为随包数据的重算结果，两幅二维图共用色标。</p>
+<div class="stats"><div><strong>16 × 13</strong>每帧测量通道</div><div><strong>434 + 405</strong>下层与上层的更新次数</div><div><strong>5 × 2,650</strong>五个显示平面的单元值</div></div>
+<h3>二维反演　<span class="metric">Δσ</span></h3>
+<div class="pair">{{IMAGES}}</div>
+<div class="scale"><span>−0.023</span><span>0</span><span>+0.023</span></div>
+<p class="small">左图为下层 116–549 轮，右图为上层 145–549 轮。蓝色表示下降，红色表示上升。</p>
+<h3>五层伪三维　<span class="metric">σ</span></h3>
+<div class="layers">{{LAYERS}}</div>
+<div class="scale"><span>0.977</span><span>1.000</span><span>1.023</span></div>
+<table class="chart tight"><thead><tr><th>z</th><th>−1</th><th>−0.5</th><th>0</th><th>0.5</th><th>1</th></tr></thead><tbody><tr><td>平均相对方差</td>{{VARIANCE}}</tr></tbody></table>
+<p>色标以 σ = 1 为中心。首尾保留实测平面的重构值，三个中间平面通过克里金插值得到。表中统计的是各层插值模型的平均相对方差。端点为零源于强制保留输入，不能推断实测无噪声。</p>
+<div class="call"><b>复核要点　</b>按单元值和方差比较，允许绝对误差 10⁻⁹。渲染器和色标也会影响图片外观。</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>05　/　12</b></footer></section>
+<section id="api"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">06　/　PLANAR API</div><h2>二维 Python API</h2>
+<p class="deck">做连续求解时保留一个 <code>Solver2D</code> 实例，复用模型和计算状态。下面是无需实验文件就能运行的最小例子。</p>
+<h3>准备 Python 环境</h3>
+<p>Windows 便携版可以用 <code>.\runtime\win64\python.exe</code> 直接执行脚本。已有 Python 3.10–3.12 项目可在项目虚拟环境中安装随包 wheel。</p>
+<pre>python -m pip install ./sdk/pyeidors-1.5.0-py3-none-any.whl</pre>
+<p class="small">wheel 依赖 NumPy、SciPy 和 h5py，首次安装时需能获取依赖。请保持便携包环境独立。</p>
+<h3>正演与差分反演</h3>
+<pre>import numpy as np
+from pyeidors.api import Solver2D
+s = Solver2D(method="noser", alpha=0.01)
+xy = s.nodes[s.cells].mean(axis=1)
+inside = np.linalg.norm(xy - [0.2, -0.1], axis=1) &lt; 0.23
+ref = s.forward()
+target = s.forward(1.0 + 0.12 * inside)
+image = s.reconstruct(ref, target)
+print(ref.shape, image.change.shape)  # (208,) (2650,)
+image.save("out/plane.svg")
+image.save("out/plane.h5")</pre>
+<h3>换成自己的电压</h3>
+<table class="tight"><tbody>
+<tr><td style="width:26%">通道顺序</td><td>接收 <code>(208,)</code> 或按行展开的 <code>(16, 13)</code>。<code>s.channels</code> 每行为零基 <code>[I+, I−, V+, V−]</code>，第一行为 <code>[1, 0, 2, 3]</code>。</td></tr>
+<tr><td>前处理</td><td>先完成解调、增益校正、参考选择与激励归一化，核对通道极性。原始 ADC 波形需另行处理。</td></tr>
+<tr><td>数据类型</td><td><code>amplitude</code> 为已计算的幅值，<code>signed</code> 为有符号实部，<code>complex</code> 为复数相量。默认差分方向为目标减参考。</td></tr>
+<tr><td>通道权重</td><td>可传入 <code>weights=w</code>，每项为 0 到 1。0 表示剔除该通道，至少保留一个有效通道。</td></tr>
+</tbody></table>
+<div class="call"><b>返回字段　</b><code>change</code> 为变化量，<code>conductivity</code> 为最终电导率，<code>raw_conductivity</code> 为动态滤波前结果。比较两份结果时先确认量纲和网格。</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>06　/　12</b></footer></section>
+<section id="stream"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">07　/　STREAMS</div><h2>时序与双平面插值</h2>
+<p class="deck">两个测量平面使用独立参考和独立状态。配对后按同一有序网格插值。请在包根目录运行。</p>
+<pre>import h5py
+from pyeidors.api import Solver2D, Pseudo3D
+s = Solver2D(alpha=0.01, kalman="fast_image", process_noise=0.05)
+planes = []
+with h5py.File("examples/eithost/case/paper_inputs.h5") as f:
+    for name in ("lower", "upper"):
+        g = f[name]
+        field = s.reconstruct_sequence(
+            g["reference"][:], g["target"][:],
+            weights=g["weights"][:], blocks=g["block"][:],
+            stream=name,
+        )
+        planes.append(field)
+display = Pseudo3D(neighbors=8)
+v = display.reconstruct(*planes, layers=5)
+print(v.values.shape)     # (5, 2650)
+v.save("out/layers.h5")
+v.save("out/layers.vtu")</pre>
+<h3>控制时间状态</h3>
+<ul><li>单帧默认静态。实时使用 <code>s.reconstruct(ref, frame, stream="lower", block=n)</code>。轮次严格递增。更换参考或开始新实验时用 <code>s.reset("lower")</code> 或传 <code>reset=True</code>。</li>
+<li>序列目标为 <code>(F, 208)</code> 或 <code>(F, 16, 13)</code>。分块续算要传 <code>reset=False</code>。需要每一帧时用 <code>iter_sequence</code>，需要整批失败回滚时用 <code>reconstruct_sequence</code>。</li>
+<li>随包数据已经过上位机的时间对齐。保留原有权重、参考和轮次。不要再次添加居中等待帧或只处理末帧。</li></ul>
+<h3>选择显示层</h3>
+<p>默认插值电导率。若需变化量，传 <code>field="change"</code>。默认层高范围为 −1 至 1，横向范围 2.5，轴向范围 1.0。可用 <code>display_z</code> 指定包含两端且严格递增的高度。</p>
+<div class="call gold"><b>结果边界　</b>5 个显示平面可生成 31,800 个显示四面体。增加层数会使显示更细密，采集到的独立测量平面仍为两个。</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>07　/　12</b></footer></section>
+<section id="volume"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">08　/　VOLUME API</div><h2>三维体反演</h2>
+<p class="deck">独立三维求解使用体网格、表面电极和跨环激励测量。下面在双环模型中放入球形扰动，再通过测得的电压差恢复体单元变化量。</p>
+<pre>import numpy as np
+from pyeidors.api import Solver3D
+s = Solver3D.cylinder(electrodes_per_ring=8)
+distance = np.linalg.norm(
+    s.centers - [0.48, 0.18, -0.39], axis=1
+)
+ref = s.forward()
+target = s.forward(1 + 0.1 * (distance &lt; 0.32))
+image = s.reconstruct(ref, target, alpha=0.01)
+image.save("out/reconstruction.vtu")
+image.save("out/reconstruction.h5")</pre>
+<div class="stats"><div><strong>456</strong>有符号电压通道</div><div><strong>1,440</strong>四面体单元</div><div><strong>0.704%</strong>本例电压相对残差</div></div>
+<p class="small">残差为实测电压差与线性预测电压差之差的二范数，再除以实测电压差的二范数。本例中的“实测”向量由正演仿真生成。该比例不能用于判断真实系统的定位精度。</p>
+<h3>使用自己的三维系统</h3>
+<table class="tight"><thead><tr><th style="width:35%">构造参数</th><th>数据约定</th></tr></thead><tbody>
+<tr><td><code>nodes</code>、<code>tetrahedra</code></td><td>节点为 N × 3，零基四面体为 T × 4。网格连通，各单元体积有效且互不重叠。</td></tr>
+<tr><td><code>electrode_faces</code><br><code>electrode_ids</code></td><td>K × 3 外表面三角形，K 个从零连续编号的电极标签。每个面只属于一个电极。</td></tr>
+<tr><td><code>channels</code></td><td>M × 4 有序电极编号。参考和目标为 M 个有符号实数电压，顺序必须一致。</td></tr>
+<tr><td><code>current</code>、<code>background</code><br><code>contact_impedance</code></td><td>正激励电流、正背景电导率、正接触阻抗。物理坐标使用一致的 m、A、V、S/m 与 Ω·m²。</td></tr>
+</tbody></table>
+<div class="call"><b>查看体数据　</b>开发示例内置可拖动的三维水平切面。需要检查完整网格时，用 ParaView 打开 VTU。真实采集仍需对几何、电极和通道做独立校准。</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>08　/　12</b></footer></section>
+<section id="json"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">09　/　EXCHANGE</div><h2>JSON 调用与文件格式</h2>
+<p class="deck">C#、MATLAB、Java 或其他语言可以启动独立进程，传入实际电压数组，读取 JSON 或 HDF5。以下示例使用系统已安装 SDK 的 Python。</p>
+<h3>先生成一份可修改的请求</h3>
+<pre>python examples/api/simulated_2d.py
+python -m pyeidors.api --input results/api-synthetic/lower.json --output out/lower.h5</pre>
+<p>两条命令分别执行，第二条即使排版折行也应作为一条命令输入。便携版在 PowerShell 中把 <code>python</code> 换成 <code>.\runtime\win64\python.exe</code>。</p>
+<table class="tight"><thead><tr><th>kind</th><th>请求内容</th></tr></thead><tbody>
+<tr><td><code>2d</code></td><td><code>reference</code> 和 <code>target</code> 或 <code>targets</code>，可选 <code>weights</code>、<code>block</code> 或 <code>blocks</code>，<code>options</code> 指定求解参数。</td></tr>
+<tr><td><code>pseudo3d</code></td><td><code>lower</code> 与 <code>upper</code> 各含一组二维输入，<code>display</code> 指定插值参数。</td></tr>
+<tr><td><code>interpolate</code></td><td>直接提供 <code>nodes</code>、<code>cells</code>、<code>values</code>，可选 <code>options</code>。</td></tr>
+<tr><td><code>3d</code></td><td><code>model</code> 为体模型，另传 <code>reference</code>、<code>target</code>、可选权重及 <code>options.alpha</code>。</td></tr>
+</tbody></table>
+<h3>发送与返回</h3>
+<p>省略 <code>--input</code> 时从标准输入读取一个 UTF-8 JSON 对象，发送完请关闭输入流。省略 <code>--output</code> 时从标准输出读取 JSON。非零退出码表示失败，查看标准错误。每次调用独立，实时滤波请保留 Python 对象或常驻 worker。</p>
+<h3>选择输出格式</h3>
+<table class="tight"><tbody>
+<tr><td>HDF5</td><td>保留原始数值。网格为 <code>node_coords</code>、<code>cell_connectivity</code>。二维或体场读取 <code>conductivity_change</code>。分层读取 <code>display_z</code>、<code>display_layer_values</code> 和 <code>relative_variance</code>。</td></tr>
+<tr><td>SVG</td><td>实数二维变化图或伪三维分层图，可直接用浏览器打开。</td></tr>
+<tr><td>VTU</td><td>非结构网格。伪三维输出相邻层间的显示体单元，精确层值请读 HDF5。三维模型输出体反演场。</td></tr>
+</tbody></table>
+<div class="call"><b>格式约定　</b>上表对应 SDK 的 <code>.save()</code>。EitHost 原生归档、worker 交换文件和开发接口输出有各自的数据结构。</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>09　/　12</b></footer></section>
+<section id="compat"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">10　/　COMPATIBILITY</div><h2>版本兼容与迁移</h2>
+<p class="deck">先识别上位机能启动哪类后端，再选择目录。保留旧包和原实验库，切换成功后用一份已知输入核对结果。</p>
+<h3>旧上位机继续使用 1.5</h3>
+<ol><li>若旧版 EitHost 已支持 WSL worker，启动 Docker Desktop 的 Linux 容器，启用对应 WSL2 Ubuntu 的集成。Ubuntu 端需要 Python 3.10 或更高版本。</li>
+<li>完整解压含镜像的 1.5 Windows 包。打开 <b>连接 EitHost → 旧版 EitHost 兼容设置（WSL2）→ 准备后端</b>。有多个发行版时明确选择所用的 Ubuntu。</li>
+<li>自检通过后保存工作并退出已开的 EitHost。点<b>选择并启动 EitHost</b>，选中原来的 <code>EitHost.App.exe</code>。此入口为本次启动传入独立连接配置。</li></ol>
+<p class="small">公开 EitHost.Core 的旧版验证基线为提交 f16d38c。只带一代开发镜像的环境还需有兼容 worker 和清单。没有 worker 入口的旧程序需要升级前端。</p>
+<h3>新版上位机识别后端</h3>
+<table><thead><tr><th style="width:33%">清单或运行时</th><th>处理方式</th></tr></thead><tbody>
+<tr><td>旧清单未声明协议</td><td>保留旧命令和精度约定。WSL / Nix 使用原始安装根目录及原环境。</td></tr>
+<tr><td><code>pyeidors-1.5-win64</code></td><td>使用包内解释器。两条 2,650 单元路线同时核对节点数和零差分。</td></tr>
+<tr><td><code>pyeidors-worker-v1</code></td><td>按默认路线启动固定 worker。自检核对配置、协议主版本 1、内存传输及三项成像能力。</td></tr>
+<tr><td>未知主版本或缺失能力</td><td>终止本次选择。保留之前的配置，查看诊断后选择匹配的版本。</td></tr>
+</tbody></table>
+<div class="call"><b>后端作者　</b>新运行时按 <code>docs/compatibility.zh-CN.md</code> 声明。<code>doctor</code> 用于自检，<code>serve</code> 处理常驻请求。每次发送完整消息后立即刷新管道。具体实现仍需使用真实输入完成验证。</div>
+<p class="small">切回旧版时先停止采集，选择原目录和原路线。重放已绑定的实验前，确认网格编号、实数或复数精度及参考设置都与原记录匹配。</p>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>10　/　12</b></footer></section>
+<section id="method"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">11　/　NUMERICS</div><h2>求解方法与性能对照</h2>
+<p class="deck">1.5 在 Windows CPU 与轻量 Docker 中使用相同的有限元实现。Docker 提供可移植的 Linux 运行环境，常规 Windows 使用可直接选 CPU。</p>
+<h3>从模型到反演</h3>
+<p>完整电极模型保留边界接触阻抗和电极电势约束。电势使用分片线性 P1，电导率在每个单元内为常数 DG0。1.5 使用 NumPy 与 SciPy 组装和求解稀疏系统，利用互易性复用 16 组电场。原有 FEniCS 科研脚本仍需一代开发环境。</p>
+<p>实测网格为归一化圆盘，尺寸 0.08，1,398 个节点、2,650 个三角形。第一电极中心在 +Y，逆时针编号。背景 1，接触阻抗 0.01。实测例使用加权 NOSER，正则化系数 0.01。</p>
+<div class="call"><b>线性化差分　</b><span class="metric">(Jᵀ W J + λ R) Δσ = Jᵀ W d</span><br>其中 d 为目标与参考的电压差，W 为通道权重，J 为背景雅可比。实测路线的 NOSER 正则项使用加权法矩阵对角元的平方根。</div>
+<h3>同网格 CPU 对照</h3>
+<p class="small">同一原版 Linux 容器和 Python 进程，单线程 BLAS 与 OpenMP，双精度，预热后交替计时。两者对齐节点和单元顺序，使用相同接触参数和电压输入。</p>
+<table class="chart"><thead><tr><th>操作</th><th>一代 FEniCS</th><th>1.5 CPU</th><th>统计</th></tr></thead><tbody>
+<tr><td>16 组正演</td><td>6.226 ms</td><td>3.918 ms</td><td>9 次中位数</td></tr>
+<tr><td>重算背景雅可比</td><td>966.244 ms</td><td>15.503 ms</td><td>3 次中位数</td></tr>
+<tr><td>缓存后单帧反演核心</td><td>0.0959 ms</td><td>0.0904 ms</td><td>9 批中位数</td></tr>
+</tbody></table>
+<p>单位背景正演电压的最大绝对差为 2.93 × 10⁻¹⁵，雅可比为 1.86 × 10⁻¹⁶。同一静态加权求解流程下，两个平面变化量的最大绝对差为 4.74 × 10⁻¹⁵。</p>
+<div class="call gold"><b>如何解释　</b>缓存后两者的反演核心耗时接近。以上不含启动、采集、传输、滤波、插值和显示。重算雅可比的加速比不能代表系统帧率，也不能说明其他网格或硬件的测量精度。</div>
+<p class="small">对照条件和复跑脚本见 <code>examples/benchmark/README.zh-CN.md</code>。运行需要已缓存的一代开发镜像。运行日常示例无需准备该镜像。</p>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>11　/　12</b></footer></section>
+<section id="help"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
+<div class="eyebrow">12　/　CHECKLIST</div><h2>故障处理与验收</h2>
+<p class="deck">出现问题时先运行包内示例，记录版本、路线和第一条错误。通过已知输入把问题定位到安装、接口或采集数据。</p>
+<table class="tight"><thead><tr><th style="width:30%">现象</th><th>优先处理</th></tr></thead><tbody>
+<tr><td>EXE 无法打开</td><td>核对 x64 平台、完整解压、依赖库与目录权限。EitHost 需保留同目录的 DLL。程序正在使用时先正常退出，保留未保存数据。</td></tr>
+<tr><td>看不到 Windows CPU</td><td>确认上位机是否有 Windows 直连入口。老版本按第 10 页处理，或安装具备该入口的版本。</td></tr>
+<tr><td>找不到清单或自检失败</td><td>选择含 <code>pyeidors.backend.json</code> 的根目录。检查是否只解压了源码，或误选了上一级目录。查看启动器运行日志或 EitHost 的系统日志。</td></tr>
+<tr><td>Docker 未就绪</td><td>启动 Docker Desktop 的 Linux 容器，确认镜像包完整。仅需 Windows 本机计算时选择 Windows CPU。</td></tr>
+<tr><td>归档结果不同</td><td>确认两个平面、目标轮次、参考、权重、更新次数、网格和差分方向。修改层数后不再与五层体数据直接比较。</td></tr>
+<tr><td>自有数据无法加载</td><td>“选择原始 Data”用于匹配的实测归档，所选 Data 应含 runs。其他实验通过 EitHost 或第 6–9 页的输入数组接入。先检查通道顺序。</td></tr>
+<tr><td>写入或回读失败</td><td>检查目录可写性和空间，必要时试用简短的本机英文路径。不要将 SDK 的单个 HDF5 结果当作完整实验库。</td></tr>
+</tbody></table>
+<h3>发布前的三个检查点</h3>
+<ol><li><b>后端</b>　默认 549 轮、上下双层、5 层显示。确认归档数值比对通过。</li>
+<li><b>独立 API</b>　开发示例生成报告和摘要，能够查看三维切面并读取 HDF5。</li>
+<li><b>上位机</b>　选择包并完成自检，重新打开后路径和路线保持。真实采集、校准和设备吞吐量需在目标硬件上另测。</li></ol>
+<div class="call"><b>继续查阅　</b>双语入门见 <code>docs/start.html</code>。参数、异常和导出示例见 <code>docs/API.zh-CN.md</code>。后端设置与传输协议见 <code>docs/eithost-1.5.zh-CN.md</code> 和 <code>docs/compatibility.zh-CN.md</code>。输入来源和复算说明见 <code>examples/eithost/README.zh-CN.md</code>。</div>
+<footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>12　/　12</b></footer></section>
+</body></html>

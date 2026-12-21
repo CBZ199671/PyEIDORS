@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PyEIDORS 1.5 · Two-plane EIT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f5;color:#122e3a;font:16px "Times New Roman","Microsoft YaHei","Noto Sans CJK SC",serif}
+main{max-width:1210px;margin:auto;padding:28px 4%}header,.row,.legend,.choice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px;flex-wrap:wrap}h1{font-size:clamp(23px,3vw,32px);font-weight:600;letter-spacing:.01em;margin:7px 0}
+.tag{color:#11675e;font-weight:bold;letter-spacing:.13em;font-size:14px}p{margin:0;color:#506670;font-size:15px;line-height:1.7}
+button,input{font:inherit;accent-color:#12655f}button{border:0;cursor:pointer;padding:9px 16px;border-radius:6px;background:transparent;color:#284e52}
+button[aria-pressed=true]{background:#125952;color:#fff}.choice{flex-wrap:wrap;gap:3px;padding:4px;border:1px solid #c6d7db;background:white;border-radius:9px}
+.grid{display:grid;grid-template-columns:.82fr 1.46fr 1fr;gap:14px}.card{border:1px solid #d0dedf;background:white;border-radius:12px;padding:17px;min-width:0}
+h2{font-size:17px;margin:0;font-weight:600}small,.small{color:#48616d;font-size:14px}
+canvas{display:block;margin:auto;max-width:100%}#stack{width:100%;aspect-ratio:1/1.08;cursor:grab;touch-action:none}
+#stack:active{cursor:grabbing}.slice{width:100%;aspect-ratio:1;max-width:202px}#flat{width:100%;aspect-ratio:1;cursor:crosshair}
+.plane+.plane{margin-top:13px;border-top:1px solid #dce4e5;padding-top:13px}.plane canvas{margin-top:4px}
+.control{display:grid;grid-template-columns:4em 1fr 3.2em;gap:5px;align-items:center;margin:14px 0;font-size:14px}.control input{width:100%;min-width:0}.control output{text-align:right}
+#detail{min-height:28px;color:#0d625b;padding-top:6px;font-variant-numeric:tabular-nums}
+.legend{flex-wrap:wrap;margin:14px 0 16px}.bar{flex:1;min-width:180px;max-width:420px}.gradient{border-radius:3px;height:11px;margin:0 0 4px;background:linear-gradient(90deg,#165099,#6bb7dc,#f6f6eb,#f19b68,#ab302c)}
+.stats{font-size:15px;display:grid;grid-template-columns:1fr auto;gap:10px;padding-top:16px;margin-top:12px;border-top:1px solid #dde6e8}.stats b{font-weight:500}
+a{color:#19635c}footer{margin:20px 0}#planeLabel{font-size:15px;color:#12655f}
+@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.sources{grid-column:1/-1;display:flex;gap:20px;justify-content:space-around}.plane{width:48%}.plane+.plane{margin-top:0;padding-top:0;border:0}}
+@media(max-width:570px){.grid{grid-template-columns:1fr}.card{padding:13px}main{padding:16px 12px}#flat{max-width:340px}.plane .row{flex-wrap:wrap;gap:3px}}
+header,.choice{flex-wrap:wrap}#locale{background:white;color:black;border:1px solid #777}
+</style>
+<main>
+<header><div><div class="tag">PyEIDORS &nbsp; 1.5 &nbsp; / &nbsp; EIT</div>
+<h1><span data-zh="双平面电导率变化与伪三维插值">Two-plane conductivity and pseudo-3D</span></h1>
+<p id="case"></p></div>
+<div class="choice" role="group" aria-label="Field / 显示量"><button id="locale">中文</button><button id="locked" hidden aria-pressed="false"><span data-zh="归档色标 σ">Archive σ</span></button><button id="sigma" aria-pressed="true"><span data-zh="单元 Δσ">Cell Δσ</span></button><button id="uncert" aria-pressed="false"><span data-zh="相对方差">Variance</span></button></div></header>
+<div class="grid">
+<section class="card sources">
+<div class="plane"><div class="row"><h2><span data-zh="上层实测">Upper plane</span></h2><small id="hi"></small></div><canvas class="slice" id="upper" width="570" height="570"></canvas></div>
+<div class="plane"><div class="row"><h2><span data-zh="下层实测">Lower plane</span></h2><small id="lo"></small></div><canvas class="slice" id="lower" width="570" height="570"></canvas></div>
+</section>
+<section class="card"><div class="row"><h2><span data-zh="分层视图">Layer stack</span></h2><span class="small"><span data-zh="拖动旋转">Drag to rotate</span></span></div>
+<canvas id="stack" width="940" height="1015" aria-label="Measured and interpolated layers / 实测与插值层"></canvas>
+<div class="control"><label for="angle"><span data-zh="方位角">Azimuth</span></label><input id="angle" type="range" min="-180" max="180" value="0"><output id="az"></output></div>
+</section>
+<section class="card"><div class="row"><h2><span data-zh="水平切片">Horizontal slice</span></h2><span id="planeLabel"></span></div>
+<canvas id="flat" width="720" height="720"></canvas><p id="detail" class="small">Hover over the slice to inspect a cell</p>
+<div class="control"><label for="layer"><span data-zh="选择层">Layer</span></label><input id="layer" type="range" min="0" step="1"><output id="el"></output></div>
+<div class="stats"><span><span data-zh="归一化高度 z">Height z</span></span><b id="height"></b><span><span data-zh="切片最小值">Minimum</span></span><b id="min"></b><span><span data-zh="切片最大值">Maximum</span></span><b id="max"></b><span><span data-zh="切片平均相对方差">Mean relative variance</span></span><b id="mean"></b></div>
+</section></div>
+<section class="card legend"><h2 id="scale"></h2><div class="bar"><div class="gradient" id="gradient"></div><div class="row small"><span id="left"></span><span id="center"></span><span id="right"></span></div></div><p id="counts"></p></section>
+<footer><p id="note"></p><p><span data-zh="上下两层分别由 208 个实测电压差经加权 NOSER 反演得到。中间层来自各向异性泛克里金插值，仅用于显示。没有跨层电压观测，无法据此确认真实的三维结构。">Weighted NOSER reconstructs each measured plane from 208 voltage differences. The interior planes are anisotropic universal Kriging estimates for display. There are no cross-plane voltage observations to establish a physical 3D structure.</span></p>
+<p><span data-zh="Δσ 表示相对单位背景的模型变化量。相对方差描述插值模型的不确定性，端面按定义固定为零，实际测量仍有误差。">Δσ is the change from unit background. Relative variance describes interpolation uncertainty. The endpoints preserve their inputs and have zero interpolation variance, though measurements may contain noise. </span><a href="report.json"><span data-zh="查看数值报告">Open numerical report</span></a></p></footer>
+</main>
+<script>
+"use strict";
+const d=__PAYLOAD__;
+const $=id=>document.getElementById(id), put=(id,x)=>$(id).textContent=x, last=d.z.length-1;
+const bound=Math.max(1e-12,...d.delta.map(row=>Math.max(...row.map(Math.abs)))), vmax=Math.max(.001,...d.variance.map(row=>Math.max(...row)));
+const palette=[[[22,80,153],[107,183,220],[246,246,235],[241,155,104],[171,48,44]],[[244,248,247],[130,198,186],[18,105,109],[20,44,82]]];
+let absolute=false, uncertain=false, rows=d.delta, layer=Math.floor(last/2),angle=0, maps=[];
+let zh=false;
+const tr=(en,cn)=>zh?cn:en;
+$("locked").hidden=!d.lockedScale;
+function localize(){
+ document.documentElement.lang=zh?"zh-CN":"en";
+ put("locale",zh?"English":"中文");
+ document.querySelectorAll("[data-zh]").forEach(el=>{
+   el.dataset.en ||= el.textContent;
+   el.textContent=zh?el.dataset.zh:el.dataset.en;
+ });
+ put("case",tr("Cycle "+d.block+"  ·  acquisition skew "+d.skew.toFixed(2)+" ms  ·  16 electrodes","第 "+d.block+" 轮　·　分时采集间隔 "+d.skew.toFixed(2)+" ms　·　16 电极"));
+ if(d.history?.[0])put("note",tr(
+    "Image Kalman updates, lower "+d.history[0]+", upper "+d.history[1]+". "+(d.lockedScale?"The archive view smooths nodes using area weights. Hover values and extrema use the original cells.":""),
+    "下层与上层分别完成 "+d.history[0]+"、"+d.history[1]+" 次图像域 Kalman 更新。"+(d.lockedScale?"归档色标视图对节点做面积加权平滑，悬停读数和极值保留单元原值。":"")));
+ put("hi",d.labels[1]);put("lo",d.labels[0]);
+ put("counts",d.cells.length.toLocaleString("en-US")+tr(" cells / plane · "," 单元 / 层　·　")+d.count.toLocaleString("en-US")+tr(" tetrahedra"," 四面体"));
+}
+$("layer").max=last;$("layer").value=layer;
+function color(v) {
+ const p=palette[+uncertain],x=(uncertain?v/vmax:(1+v/bound)/2)*(p.length-1);
+ const a=Math.min(p.length-2,Math.max(0,Math.floor(x))),f=x-a;
+ return "rgb("+p[a].map((u,j)=>Math.round(u*(1-f)+p[a+1][j]*f)).join(",")+")";
+}
+function raster(row) {
+ const canvas=document.createElement("canvas");canvas.width=canvas.height=720;
+ const c=canvas.getContext("2d");c.lineWidth=1.25;c.lineJoin="round";
+ d.cells.forEach((cell,i)=>{
+   c.beginPath();cell.forEach((index,j)=>{const [x,y]=d.xy[index];c[j?"lineTo":"moveTo"](360+356*x,360-356*y)});
+   c.closePath();c.strokeStyle=c.fillStyle=color(row[i]);c.fill();c.stroke();
+ });
+ return canvas;
+}
+// Area-weighted nodal values and barycentric shading are for display only.
+// The pointer, extrema and exported files always retain the original cells.
+const vertices=d.xy.map(([x,y])=>[360+356*x,360-356*y]);
+const cells=d.cells.map(([i,j,k])=>{
+ const [x0,y0]=vertices[i],[x1,y1]=vertices[j],[x2,y2]=vertices[k];
+ const ax=x1-x0,ay=y1-y0,bx=x2-x0,by=y2-y0,det=ax*by-ay*bx;
+ return {i,j,k,x0,y0,ax,ay,bx,by,det,
+   xMin:Math.floor(Math.min(x0,x1,x2)),xMax:Math.ceil(Math.max(x0,x1,x2)),
+   yMin:Math.floor(Math.min(y0,y1,y2)),yMax:Math.ceil(Math.max(y0,y1,y2))};
+});
+function smooth(row){
+ const canvas=document.createElement("canvas");canvas.width=canvas.height=720;
+ const c=canvas.getContext("2d"), img=c.createImageData(720,720);
+ const sums=new Float64Array(vertices.length), total=new Float64Array(vertices.length);
+ cells.forEach(({i,j,k,det},n)=>{
+   const weight=Math.abs(det);
+   for(const id of [i,j,k]){sums[id]+=row[n]*weight;total[id]+=weight}
+ });
+ const nodal=sums.map((x,i)=>x/total[i]);
+ const {center,range}=d.lockedScale;
+ for(const {i,j,k,x0,y0,ax,ay,bx,by,det,xMin,xMax,yMin,yMax} of cells){
+   const a=nodal[i],du=nodal[j]-a,dv=nodal[k]-a;
+   for(let y=yMin;y<=yMax;y++)for(let x=xMin;x<=xMax;x++){
+     const dx=x+.5-x0,dy=y+.5-y0;
+     const u=(dx*by-dy*bx)/det,v=(ax*dy-ay*dx)/det;
+     if(u<0||v<0||u+v>1)continue;
+     const ratio=Math.max(-1,Math.min(1,(a+u*du+v*dv-center)/range));
+     const t=Math.abs(ratio), pos=4*(720*y+x);
+     img.data[pos]=248-t*(ratio>0?28:211);
+     img.data[pos+1]=250-t*(ratio>0?212:151);
+     img.data[pos+2]=252-t*(ratio>0?214:17);
+     img.data[pos+3]=255;
+   }
+ }
+ c.putImageData(img,0,0);
+ return canvas;
+}
+function paint(canvas,i) {
+ const c=canvas.getContext("2d"),w=canvas.width;c.clearRect(0,0,w,w);c.drawImage(maps[i],0,0,w,w);
+ c.beginPath();c.arc(w/2,w/2,w*356/720,0,2*Math.PI);c.lineWidth=2;c.strokeStyle="#526b75";c.stroke();
+}
+function stack(){
+ const c=$("stack").getContext("2d"),w=940,h=1015;
+ c.clearRect(0,0,w,h);const tilt=.31,rad=Math.min(378,445/(.5*(d.z[last]-d.z[0])+tilt));
+ const dy=rad*Math.sqrt(1-tilt*tilt);
+ for(let i=0;i<=last;i++){
+   const y=h/2-dy*d.z[i];c.save();c.translate(w/2-25,y);c.scale(1,tilt);
+   c.rotate(-angle*Math.PI/180);c.globalAlpha=i===layer?1:.84;
+   c.drawImage(maps[i],-rad,-rad,2*rad,2*rad);c.restore();
+   c.beginPath();c.ellipse(w/2-25,y,rad*356/360,rad*356/360*tilt,0,0,Math.PI*2);
+   c.strokeStyle=i===layer?"#02776c":"#819da4";c.lineWidth=i===layer?6:2;c.stroke();
+   c.fillStyle=i===layer?"#075e56":"#42606c";c.font='30px "Times New Roman",serif';c.textAlign="right";c.fillText(d.z[i].toFixed(2),936,y+9);
+ }
+ put("az",angle+"°");
+}
+function update(){
+ const row=rows[layer];paint($("flat"),layer);stack();
+ put("planeLabel",layer===0?tr("Lower","下层实测"):layer===last?tr("Upper","上层实测"):tr("Interpolated","插值层"));
+ put("el",(layer+1)+" / "+d.z.length);put("height",d.z[layer].toFixed(3));
+ put("min",Math.min(...row).toFixed(6));put("max",Math.max(...row).toFixed(6));
+ put("mean",(d.variance[layer].reduce((a,b)=>a+b,0)/row.length).toFixed(6));
+ put("detail",tr("Hover over the slice to inspect a cell","在切片上移动指针可读数值"));
+}
+function mode(flag,lock=false){
+ absolute=lock;uncertain=flag;
+ rows=lock?d.delta.map(r=>r.map(v=>v+1)):flag?d.variance:d.delta;
+ maps=rows.map(lock?smooth:raster);
+ $("locked").setAttribute("aria-pressed",String(lock));
+ $("sigma").setAttribute("aria-pressed",String(!flag&&!lock));$("uncert").setAttribute("aria-pressed",String(flag));
+ paint($("upper"),last);paint($("lower"),0);
+ if(lock){
+   const {center,range}=d.lockedScale;
+   $("gradient").style.background="linear-gradient(90deg,#2563eb,#f8fafc,#dc2626)";
+   put("scale",tr("σ · session scale","σ · 会话锁定色标"));put("left",(center-range).toFixed(5));
+   put("center",center.toFixed(5));put("right",(center+range).toFixed(5));
+   update();return;
+ }
+ $("gradient").style.background="linear-gradient(90deg,"+palette[+flag].map(x=>"rgb("+x+")").join(",")+")";
+ put("scale",flag?tr("Relative variance","归一化相对方差"):tr("Δσ · model change","Δσ · 模型相对值"));put("left",flag?"0":(-bound).toFixed(5));put("center",flag?(vmax*.5).toFixed(3):"0");
+ put("right",flag?vmax.toFixed(3):bound.toFixed(5));update();
+}
+$("locked").onclick=()=>mode(false,true);$("sigma").onclick=()=>mode(false);$("uncert").onclick=()=>mode(true);
+$("layer").oninput=e=>{layer=+e.target.value;update()};$("angle").oninput=e=>{angle=+e.target.value;stack()};
+let drag;
+$("stack").onpointerdown=e=>{drag=[e.clientX,angle];e.target.setPointerCapture(e.pointerId)};
+$("stack").onlostpointercapture=()=>drag=null;
+$("stack").onpointermove=e=>{if(drag){angle=(((Math.round(drag[1]+e.clientX-drag[0])+180)%360+360)%360)-180;$("angle").value=angle;stack()}};
+$("flat").onpointermove=e=>{
+ const box=e.target.getBoundingClientRect(),x=((e.clientX-box.left)/box.width-.5)*720/356,y=(.5-(e.clientY-box.top)/box.height)*720/356;
+ const s=(a,b)=>(x-a[0])*(b[1]-a[1])-(y-a[1])*(b[0]-a[0]);
+ const id=d.cells.findIndex(([a,b,c])=>{let i=s(d.xy[a],d.xy[b]),j=s(d.xy[b],d.xy[c]),k=s(d.xy[c],d.xy[a]);return (i>=0&&j>=0&&k>=0)||(i<=0&&j<=0&&k<=0)});
+ put("detail",id<0?tr("Hover over the slice to inspect a cell","在切片上移动指针可读数值"):"#"+id+"　"+(absolute?"σ ":uncertain?tr("Relative variance ","相对方差 "):"Δσ ")+rows[layer][id].toPrecision(6));
+};
+$("locale").onclick=()=>{zh=!zh;localize();mode(uncertain,absolute)};
+localize();
+mode(false,Boolean(d.lockedScale));
+</script>
+</html>

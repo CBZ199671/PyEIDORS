@@ -1,0 +1,23 @@
+{
+  "label": "EitHost Fig. 6D paired acquisition cycle 549",
+  "archive_doi": "10.17632/jpmshx9kkh.2",
+  "pyeidors_source_tag": "v1.1.0",
+  "pyeidors_source_commit": "dde7124e8500223e919e5ba27f8bee205a52d3db",
+  "container_image": "ghcr.io/cbz199671/pyeidors-env@sha256:962918716c328862a955fd1e84d14d64773149fca107be48ca391c5d5e393c68",
+  "block": 549,
+  "group": "/blocks/00000549",
+  "planes": {
+    "lower": {
+      "device": "EIT-01",
+      "run_id": "9cc4e44e-f7f5-4b32-a159-b59ae502931e",
+      "reference_epoch": 2,
+      "archive_file": "runs/20260920/9cc4e44ef7f54b32a159b59ae502931e/derived/derived_shard_000000.h5"
+    },
+    "upper": {
+      "device": "EIT-02",
+      "run_id": "3223ee79-4f28-4231-a5c1-a626aa616d56",
+      "reference_epoch": 2,
+      "archive_file": "runs/20260920/3223ee794f284231a5c1a626aa616d56/derived/derived_shard_000000.h5"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "eitHostProtocol": 1,
+  "defaultProfile": "docker-pyeidors-1.5",
+  "requiresCanonicalMeshIndex": true,
+  "profiles": {
+    "docker-pyeidors-1.5": {
+      "displayName": "docker-pyeidors-1.5",
+      "description": "EitHost 2650 cells, weighted NOSER, fast image Kalman and two-plane Kriging",
+      "scalar": "real",
+      "precision": "float64",
+      "workerLaunchCommand": "bash scripts/eithost-docker.sh --mesh eithost serve",
+      "doctorCommand": "bash scripts/eithost-docker.sh doctor --profile docker-pyeidors-1.5 --format json",
+      "requiresGpu": false,
+      "requiresAmgx": false
+    },
+    "cpu-paper": {
+      "displayName": "PyEIDORS 1.5 · WSL · CPU · 2650",
+      "description": "EitHost 2650 cells, weighted NOSER, fast image Kalman and two-plane Kriging",
+      "scalar": "real",
+      "precision": "float64",
+      "workerLaunchCommand": "bash scripts/eithost.sh --mesh eithost serve",
+      "doctorCommand": "bash scripts/eithost.sh doctor --profile cpu-paper --format json",
+      "requiresGpu": false,
+      "requiresAmgx": false
+    },
+    "docker-real": {
+      "displayName": "PyEIDORS 1.5 · Docker CPU · float64",
+      "description": "16 electrodes, 208 magnitudes or signed real voltages, 2D RM and two-plane Kriging",
+      "scalar": "real",
+      "precision": "float64",
+      "workerLaunchCommand": "bash scripts/eithost-docker.sh serve",
+      "doctorCommand": "bash scripts/eithost-docker.sh doctor --profile docker-real --format json",
+      "requiresGpu": false,
+      "requiresAmgx": false
+    },
+    "docker-complex64": {
+      "displayName": "PyEIDORS 1.5 · Docker CPU · complex64",
+      "description": "Phase-preserving complex admittivity with single-precision RM",
+      "scalar": "complex",
+      "precision": "complex64",
+      "workerLaunchCommand": "bash scripts/eithost-docker.sh serve",
+      "doctorCommand": "bash scripts/eithost-docker.sh doctor --profile docker-complex64 --format json",
+      "requiresGpu": false,
+      "requiresAmgx": false
+    },
+    "docker-complex128": {
+      "displayName": "PyEIDORS 1.5 · Docker CPU · complex128",
+      "description": "Phase-preserving complex admittivity with double-precision RM",
+      "scalar": "complex",
+      "precision": "complex128",
+      "workerLaunchCommand": "bash scripts/eithost-docker.sh serve",
+      "doctorCommand": "bash scripts/eithost-docker.sh doctor --profile docker-complex128 --format json",
+      "requiresGpu": false,
+      "requiresAmgx": false
+    },
+    "cpu-real": {
+      "displayName": "PyEIDORS 1.5 · WSL CPU · float64",
+      "description": "16 electrodes, 208 magnitudes or signed real voltages, 2D RM and two-plane Kriging",
+      "scalar": "real",
+      "precision": "float64",
+      "workerLaunchCommand": "bash scripts/eithost.sh serve",
+      "doctorCommand": "bash scripts/eithost.sh doctor --profile cpu-real --format json",
+      "requiresGpu": false,
+      "requiresAmgx": false
+    },
+    "cpu-complex64": {
+      "displayName": "PyEIDORS 1.5 · WSL CPU · complex64",
+      "description": "Phase-preserving complex admittivity with single-precision RM",
+      "scalar": "complex",
+      "precision": "complex64",
+      "workerLaunchCommand": "bash scripts/eithost.sh serve",
+      "doctorCommand": "bash scripts/eithost.sh doctor --profile cpu-complex64 --format json",
+      "requiresGpu": false,
+      "requiresAmgx": false
+    },
+    "cpu-complex128": {
+      "displayName": "PyEIDORS 1.5 · WSL CPU · complex128",
+      "description": "Phase-preserving complex admittivity with double-precision RM",
+      "scalar": "complex",
+      "precision": "complex128",
+      "workerLaunchCommand": "bash scripts/eithost.sh serve",
+      "doctorCommand": "bash scripts/eithost.sh doctor --profile cpu-complex128 --format json",
+      "requiresGpu": false,
+      "requiresAmgx": false
+    }
+  }
+}

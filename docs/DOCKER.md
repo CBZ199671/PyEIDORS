@@ -1,5 +1,11 @@
 # Docker usage
 
+[中文](DOCKER.zh-CN.md)
+
+For **PyEIDORS 1.5 and EitHost**, see the [setup guide](eithost-1.5.md). The dedicated CPU image uses only NumPy, SciPy and h5py. The [portable Windows app](start.html) also runs the example without Docker.
+
+## Original FEniCS environment
+
 PyEIDORS is developed and tested inside Docker. The recommended workflow is to use a prebuilt image that already contains:
 
 - FEniCS (from `ghcr.io/scientificcomputing/fenics-gmsh:2024-05-30`)

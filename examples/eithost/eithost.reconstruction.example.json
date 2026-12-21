@@ -1,0 +1,6 @@
+{
+  "DistroName": "Ubuntu-22.04",
+  "BackendRepositoryPath": "/home/your-wsl-user/apps/PyEIDORS-1.5",
+  "BackendProfile": "docker-pyeidors-1.5",
+  "UseNixDevelop": false
+}

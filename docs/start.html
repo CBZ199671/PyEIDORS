@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyEIDORS 1.5 · Quick start / 使用指南</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:white;color:#000;font:17px/1.58 "Times New Roman","SimSun",serif}
+main,header{max-width:900px;margin:auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:22px;padding-bottom:14px;border-bottom:1px solid #000}
+.brand{font-size:21px}.brand small{font-weight:500;font-size:16px;padding-left:9px}
+a,a:visited{color:black;text-underline-offset:4px}nav{display:flex;gap:20px;font-size:16px;flex-wrap:wrap;padding:14px 0;border-block:1px solid black}
+button{padding:5px 15px;border:1px solid #000;background:none;font:inherit;color:black;cursor:pointer}
+:focus-visible{outline:2px solid black;outline-offset:4px}
+.hero,section{padding:24px 0}
+.hero p{max-width:48em;margin:9px 0}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:"Times New Roman","Microsoft YaHei",sans-serif}h1{font-size:clamp(24px,4vw,34px);line-height:1.3}
+h2{font-size:24px;margin-bottom:14px}h3{font-size:19px;margin-bottom:5px}p+p{margin-top:9px}
+section{border-bottom:1px solid #000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.grid article{padding:9px 0}
+code,pre{font:.87em/1.55 Consolas,monospace;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;padding:6px 15px;border-left:1px solid black}
+ol{padding-left:1.4em}li{margin:11px 0}li::marker{font-weight:bold}
+.note{padding:8px 0 0;margin-top:14px;border-top:1px solid #000}
+summary{cursor:pointer;font-weight:bold}details{padding:10px 0}details p{margin-top:8px}
+footer{display:flex;gap:16px;flex-wrap:wrap;padding:13px 0 35px;font-size:15px}
+html[lang=zh-CN] .en,html[lang=en] .zh{display:none}
+@media(max-width:660px){main,header{padding-left:15px;padding-right:15px}.grid{grid-template-columns:1fr}section,.hero{padding:18px 0}}
+@media print{button,nav{display:none}pre,li,article{break-inside:avoid}}
+</style></head><body>
+<header><b class="brand">PyEIDORS <small>1.5.0</small></b><button type="button" onclick="change(document.documentElement.lang==='en'?'zh-CN':'en')"><span class="zh" lang="en">English</span><span class="en" lang="zh-CN">中文</span></button></header>
+<main>
+<div class="hero">
+<h1 class="zh">从实测电压重建二维与伪三维图像</h1><h1 class="en">Reconstruct two measured planes and a pseudo-3D display</h1>
+<p class="zh">随包提供图 6D 对应的 839 帧测量。Windows 便携版在本机 CPU 上完成计算，无需另装 Python、Docker 或连接采集设备。</p>
+<p class="en">The example includes 839 measurements for Fig. 6D. Both Windows packages run locally on the CPU without a separate Python installation, Docker or acquisition hardware.</p>
+</div>
+<nav><a href="#app"><span class="zh">独立计算</span><span class="en">Standalone app</span></a><a href="#host"><span class="zh">连接上位机</span><span class="en">EitHost setup</span></a><a href="#api"><span class="zh">开发接口</span><span class="en">API</span></a><a href="#source"><span class="zh">源码运行</span><span class="en">From source</span></a><a href="#help"><span class="zh">常见问题</span><span class="en">Troubleshooting</span></a><a href="manual.html"><span class="zh">技术手册</span><span class="en">Technical manual</span></a></nav>
+<section id="app"><h2 class="zh">Windows x64 安装与使用</h2><h2 class="en">Windows x64 quick start</h2>
+<p class="en">For a guided installation, run <b>PyEIDORS-1.5.0-Windows-x64-CPU-Setup.exe</b>. In EitHost, confirm <code>%LOCALAPPDATA%\Programs\PyEIDORS-1.5</code> or the folder you selected. The ZIP editions below are portable alternatives.</p>
+<p class="zh">需要安装向导时，运行 <b>PyEIDORS-1.5.0-Windows-x64-CPU-Setup.exe</b>。在 EitHost 中确认 <code>%LOCALAPPDATA%\Programs\PyEIDORS-1.5</code> 或自行选择的目录。下方两种 ZIP 均为便携版。</p>
+<div class="grid"><article><h3>Windows-x64-CPU.zip</h3>
+<p class="zh">推荐用于本机 CPU 成像、EitHost 直连与 Python 开发。含 Python、数值库、网格和测量。</p><p class="en">Choose this smaller edition for local CPU, EitHost and Python development. It contains Python, the numerical libraries, mesh and measurements.</p></article>
+<article><h3>Windows-x64.zip</h3><p class="zh">还需要 Docker 时选择这个包。额外包含可离线导入的 Linux CPU 镜像。两个包任选其一。</p><p class="en">Choose this edition to use Docker. It adds an offline Linux CPU image. Download just one edition.</p></article></div>
+<ol class="zh"><li>将整个 ZIP 解压到可写的本地目录，例如 <code>D:\EIT15</code>。保留所有子目录，双击 <b>PyEIDORS.exe</b>。</li>
+<li>在「成像重构」保留默认的双平面、第 549 轮、5 层与归档比对，点击 <b>开始重构</b>。也可以只选下层或上层二维。</li>
+<li>计算完成后点击 <b>查看结果</b>。拖动分层图旋转，选择高度或查看相对方差。「打开目录」中有交互网页和 <code>report.json</code>。双平面结果另含可供 ParaView 打开的 <code>volume.xdmf</code>，请与同名 HDF5 文件保存在一起。</li></ol>
+<ol class="en"><li>Extract the entire ZIP to a writable local folder such as <code>D:\EIT15</code>. Keep all subfolders together and double-click <b>PyEIDORS.exe</b>.</li>
+<li>Keep both planes, cycle 549, five layers and the reference check enabled. Select <b>Reconstruct</b>. Either plane can also be computed on its own.</li>
+<li>Choose <b>View result</b>. Rotate the layers or inspect relative variance. <b>Open folder</b> shows the interactive page and <code>report.json</code>. For a paired run, open <code>volume.xdmf</code> in ParaView with its HDF5 file beside it.</li></ol>
+<p class="zh">下层从第 116 轮连续计算，上层从第 145 轮连续计算。第 549 轮提供独立数值参照。两端为实际二维反演，中间层为克里金插值，没有跨层电压观测。只想查看已生成的结果时，点击「查看离线预览」。</p>
+<p class="en">The lower and upper histories start at cycles 116 and 145. Cycle 549 has reference fields for validation. The endpoints are independent 2D inversions. Kriging interpolates the interior slices without cross-plane measurements. Choose Preview example for precomputed results.</p>
+</section>
+<section id="host"><h2 class="zh">连接 EitHost</h2><h2 class="en">Connect EitHost</h2>
+<p class="zh">首次安装可直接打开 EitHost 的「帮助 → PyEIDORS 使用指南 → 选择后端目录」。完成后点击「打开随包手册」。详见<a href="compatibility.md">版本兼容与恢复</a>。</p>
+<p class="en">Open Help → PyEIDORS guide → Select backend folder. Once configured, use Package guide to open local instructions. See <a href="compatibility.md">compatibility and recovery</a>.</p>
+<ol class="zh"><li>打开支持 Windows 直连的 EitHost，在实时成像设置中找到 <b>逆问题 · PyEIDORS → 物理运行环境</b>。</li>
+<li>推荐选择 <b>PyEIDORS 1.5 · Windows CPU</b>，不需要 Docker、WSL 或启动器。使用容器时先启动 Docker Desktop 的 Linux 容器，再选择 <b>docker-pyeidors-1.5</b>。首次使用可以自动加载随包镜像。</li>
+<li>选择包含 <code>PyEIDORS.exe</code> 的解压目录。自检成功后，EitHost 会记住该目录。下次可以直接启动上位机。保留解压目录，移动后请重新选择。</li></ol>
+<ol class="en"><li>In an EitHost version supporting Windows packages, open the physical runtime list under PyEIDORS in real-time imaging settings.</li>
+<li>Choose <b>PyEIDORS 1.5 · Windows CPU</b> for native use without WSL, Docker or the launcher. For containers, start Docker Desktop in Linux containers mode and select <b>docker-pyeidors-1.5</b>. EitHost can import the bundled image on first use.</li>
+<li>Choose the extracted folder containing <code>PyEIDORS.exe</code>. EitHost remembers it after verification. Start EitHost directly next time. Keep that folder in place or reselect it after moving.</li></ol>
+<details><summary><span class="zh">上位机列表没有这两个入口</span><span class="en">These choices are missing in my build</span></summary><p class="zh">旧版可以使用 WSL2 Ubuntu（Python 3.10+）。启动 Docker Desktop，启用 Ubuntu 的 WSL 集成。打开 PyEIDORS 的「连接 EitHost → 旧版 EitHost 兼容设置」，点击「准备后端」，自检成功后选择并启动 EitHost.App.exe。这个兼容入口传入独立连接配置。</p><p class="en">Older releases can use WSL2 Ubuntu with Python 3.10+. Start Docker Desktop with WSL integration enabled. In PyEIDORS choose Connect EitHost, expand Older EitHost versions and choose Set up backend. Use the compatibility launch button to start EitHost.App.exe with separate settings.</p></details>
+<div class="note zh">新实验建议使用独立英文路径，例如 <code>D:\EIT15\Data</code>。保留旧归档和原网格绑定。示例使用尺寸 0.08、NOSER、λ = 0.01、图像域 Kalman、过程噪声 0.05、5 层和 8 邻点。</div>
+<div class="note en">Use a new ASCII data path such as <code>D:\EIT15\Data</code>. Keep existing archives and mesh bindings intact. Example settings are size 0.08, NOSER, λ = 0.01, image-domain Kalman, process noise 0.05, 5 layers and 8 neighbors.</div>
+</section>
+<section id="api"><h2 class="zh">独立开发与示例</h2><h2 class="en">Standalone API and examples</h2>
+<p class="zh"><b>一键运行</b>　打开 PyEIDORS.exe，点击「开发示例 → 查看结果」，或者双击 <code>Run-Demos.cmd</code>。实测比对、时序、二维仿真、独立三维和 JSON 结果集中在一个可交互的离线页面。<a href="manual.html#demo">阅读操作步骤</a></p>
+<p class="en"><b>All examples</b>　Select API demos → View result or run <code>Run-Demos.cmd</code> in the Windows package. The interactive report includes measured data, streaming, a 2D model, an independent 3D simulation and JSON. Source users with the SDK can run <code>python examples/api/demo.py</code>.</p>
+<p class="zh">在解压目录打开 PowerShell，运行以下命令。它们直接使用包内 Python，无需安装上位机。结果保存在 <code>results</code> 下。</p>
+<p class="en">From the extracted directory, run the examples in PowerShell using the bundled Python. Results are written under <code>results</code>. EitHost is optional.</p>
+<pre>.\runtime\win64\python.exe examples/api/measurements.py --verify
+.\runtime\win64\python.exe examples/api/simulated_2d.py
+.\runtime\win64\python.exe examples/api/volume_3d.py</pre>
+<p class="zh">在自己的 Python 3.10–3.12 项目中，可安装 <code>sdk</code> 内的 wheel。以下是独立的模拟计算。</p><p class="en">For your own Python 3.10–3.12 project, install the wheel in <code>sdk</code>. Try this standalone simulation.</p>
+<pre>python -m pip install ./sdk/pyeidors-1.5.0-py3-none-any.whl</pre>
+<pre>from pyeidors.api import Solver2D, reconstruct_pseudo3d
+
+s = Solver2D()
+v0 = s.forward()
+lower = s.reconstruct(v0, s.forward(1.02))
+upper = s.reconstruct(v0, s.forward(0.99))
+volume = reconstruct_pseudo3d(lower, upper, layers=5)
+volume.save("out/layers.vtu")</pre>
+<p class="zh">二维单帧接收 208 个已解调的电压值。双平面伪三维接收两幅对齐的二维场。真实三维接口需要独立的空间网格与三维通道方案。代码、数组形状、JSON 调用和导出说明见 <a href="API.md">docs/API.md</a>。</p>
+<p class="en">2D frames use 208 demodulated voltages. Pseudo-3D combines two registered images. A full 3D CEM solve requires its own spatial mesh and protocol. See the <a href="API.md">API reference</a> for shapes, JSON inputs and export options.</p></section>
+<section id="source"><h2 class="zh">源码与命令行</h2><h2 class="en">Run from source</h2>
+<p class="zh">在包含 <code>pyeidors.backend.json</code> 的项目根目录执行。Windows 源码包可直接双击 <code>Start-PyEIDORS.cmd</code>。使用 Docker 时优先复用本地或包内镜像，均缺少时首次需要联网构建。省略论文模式参数将运行一代静态对照。</p>
+<p class="en">Run at the project root containing <code>pyeidors.backend.json</code>. Windows source users can double-click <code>Start-PyEIDORS.cmd</code>. Docker reuses cached or bundled images, otherwise it builds online on the first run. Omitting the paper flag runs the original static example.</p>
+<pre>Windows PowerShell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\examples\eithost\run.ps1 -Paper -Open
+
+Linux / WSL2
+bash examples/eithost/run.sh --paper</pre>
+<p class="zh">成功后打开 <code>results/paper-1.5/index.html</code>。无 Docker 的 Linux 环境可按复现指南使用项目 Python 环境。源码包的 <code>Setup-EitHost.cmd</code> 会生成独立配置，设置方法见接入文档。</p>
+<p class="en">Open <code>results/paper-1.5/index.html</code> after PASS. Linux users can also follow the Python instructions in the reproduction guide. <code>Setup-EitHost.cmd</code> generates a standalone configuration for a source install.</p>
+</section>
+<section id="help"><h2 class="zh">常见问题</h2><h2 class="en">Troubleshooting</h2>
+<details><summary><span class="zh">找不到启动器，或无法写入结果</span><span class="en">Missing launcher or unwritable results folder</span></summary>
+<p class="zh">文件名含 EitHost 的源码 ZIP 不带 exe。便携版需完整解压，在具备 .NET Framework 4.8 的 Windows x64 系统上运行。启动器未做数字签名，请从可信发布渠道获取。目录只读时点击「更改目录」。</p><p class="en">The EitHost source ZIP has no exe. Extract either Windows edition completely and use Windows x64 with .NET Framework 4.8. The launcher is unsigned. Use a trusted distribution. Select Change folder for a writable destination.</p></details>
+<details><summary><span class="zh">准备后端失败</span><span class="en">Setup failed</span></summary><p class="zh">本机 CPU 入口请核对所选目录是否完整，包含 <code>runtime/win64</code>。Docker 入口需启动 Docker Desktop 的 Linux 容器，并使用含离线镜像的版本或本地已安装的 1.5 运行环境。若用旧版兼容入口，可在运行日志检查 WSL 发行版。</p><p class="en">For Windows CPU verify that the extracted package includes <code>runtime/win64</code>. For Docker start Linux containers and use the bundled image or an existing runtime. The legacy setup log provides WSL diagnostics.</p></details>
+<details><summary><span class="zh">如何改用实验归档或自己的数据</span><span class="en">Use experimental archives or new measurements</span></summary>
+<p class="zh">「选择原始 Data」用于同一实验，选包含 <code>runs</code> 的 Data 目录。只有测量输入时取消归档比对。其他实验可用 EitHost 或复现指南中的 Python 接口。采集卡输出的原始 ADC 数据需先解调、选择参考和处理通道质量。</p><p class="en">Select Data expects the same experiment and its <code>runs</code> folder. Disable the archive check if only measurement inputs are present. For other experiments use EitHost or the documented Python API. Raw ADC recordings require demodulation, referencing and channel quality processing first.</p></details>
+</section>
+<footer><a href="../examples/benchmark/README.md"><span class="en">CPU benchmark</span><span class="zh">CPU 对照</span></a><a href="../examples/eithost/README.md"><span class="en">Reproduction guide</span><span class="zh">复现指南</span></a><a href="eithost-1.5.md"><span class="en">EitHost settings</span><span class="zh">EitHost 设置</span></a><a href="../LICENSE">License</a><a href="https://doi.org/10.17632/jpmshx9kkh.2">Experimental data · DOI</a></footer>
+</main><script>function change(lang){
+  document.documentElement.lang=lang
+  const zh=lang==='zh-CN'
+  document.querySelectorAll('a[href]').forEach(a=>{
+    const url=a.dataset.original||a.getAttribute('href')
+    a.dataset.original=url
+    if(!url.startsWith('http'))a.setAttribute('href',zh?url.replace(/\.(md|html)(#.*)?$/,(_,ext,hash)=>url.includes("preview/")?'.'+ext+(hash||''):'.zh-CN.'+ext+(hash||'')):url)
+  })
+}
+change(new URLSearchParams(location.search).get('lang')==='zh'?'zh-CN':'en');</script></body></html>
