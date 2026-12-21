@@ -1,7 +1,5 @@
 # PyEIDORS 1.5
 
-**[下载 Windows CPU 安装包](https://github.com/CBZ199671/PyEIDORS/releases/download/v1.5.0/PyEIDORS-1.5.0-Windows-x64-CPU-Setup.exe)** · [1.5.0 全部附件](https://github.com/CBZ199671/PyEIDORS/releases/tag/v1.5.0) · [EitHost 上位机安装包](https://github.com/CBZ199671/EitHost/releases/download/v2.0.25-pyeidors.1.5.0/EitHost-2.0.25-PyEIDORS-1.5.0-Windows-x64-Setup.exe)
-
 [English](README.md) · [版本说明](RELEASE.zh-CN.md) · [独立 API](docs/API.zh-CN.md) · [实测复现](examples/eithost/README.zh-CN.md) · [EitHost 兼容性](docs/compatibility.zh-CN.md)
 
 PyEIDORS 1.5.0 支持二维电导率变化重构、连续时序处理和双平面五层伪三维显示。独立三维求解器配有四面体模型与仿真测量示例。Python API、Windows 启动器和 EitHost 接入使用同一套 CPU 实现。
@@ -50,24 +48,3 @@ def two_planes(reference_a, target_a, reference_b, target_b):
 参阅[从源码构建](packaging/windows/README.zh-CN.md)、[接入 EitHost](docs/eithost-1.5.zh-CN.md)及[成对基准测试](examples/benchmark/README.zh-CN.md)。`-Source.zip` 只含项目文件，`-EitHost.zip` 开发包另附 wheel 和预计算预览，两者都不含 Windows 应用程序。
 
 示例测量摘自[公开数据集](https://doi.org/10.17632/jpmshx9kkh.2)。使用时请引用[软件论文](https://doi.org/10.1016/j.softx.2026.102704)，记录软件版本、网格、运行配置与轮次。许可见 [LICENSE](LICENSE) 与[第三方说明](THIRD_PARTY_NOTICES.md)。
-
-## 早期研究工作流
-
-原有的 FEniCS 和 PyTorch 环境、参考实验及 EIDORS 对照见[原版指南与图例](https://github.com/CBZ199671/PyEIDORS/blob/a62f8da04f18894ca3bef86f887bc80991b026c1/README.md)。主分支保留[基准测试脚本](scripts/benchmarks/)和[研究示例](demos/)。
-
-## 论文引用
-
-Chen, B.-Z., Lin, Y.-B., Xiang, Y., Zhang, L.-D., Wang, A.-W., Fan, L.-F., Wang, Z.-Y., & Huang, L. (2026). [PyEIDORS: An open-source python toolkit for EIT forward modeling and reconstruction of simulated and experimental data](https://doi.org/10.1016/j.softx.2026.102704). *SoftwareX, 34*, 102704.
-
-## 实验室、单位与基金支持
-
-| 项目 | 信息 |
-|---|---|
-| 实验室 | 455 Lab |
-| 地点 | 中国，北京 |
-| 单位 | 中国农业大学信息与电气工程学院 |
-| 实验室负责人 | 黄岚教授、王忠义教授、范利锋副教授 |
-
-455 Lab 聚焦植物电生理表型、作物根系表型与作物水分状态监测。EitHost 和 PyEIDORS 服务于该研究背景下实时、原位、无损的 EIT 实验。
-
-本项目得到国家自然科学基金（项目编号：62271488）支持。

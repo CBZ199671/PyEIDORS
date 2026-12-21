@@ -1,7 +1,5 @@
 # PyEIDORS 1.5
 
-**[Download Windows CPU setup](https://github.com/CBZ199671/PyEIDORS/releases/download/v1.5.0/PyEIDORS-1.5.0-Windows-x64-CPU-Setup.exe)** · [All 1.5.0 downloads](https://github.com/CBZ199671/PyEIDORS/releases/tag/v1.5.0) · [EitHost GUI setup](https://github.com/CBZ199671/EitHost/releases/download/v2.0.25-pyeidors.1.5.0/EitHost-2.0.25-PyEIDORS-1.5.0-Windows-x64-Setup.exe)
-
 [简体中文](README.zh-CN.md) · [Release notes](RELEASE.md) · [Standalone API](docs/API.md) · [Measured example](examples/eithost/README.md) · [EitHost compatibility](docs/compatibility.md)
 
 PyEIDORS 1.5.0 reconstructs 2D conductivity changes, processes sequences and combines two measured planes into a five-layer pseudo-3D display. A separate 3D solver uses a tetrahedral model and simulated measurements. The API, Windows launcher and EitHost worker share the CPU implementation.
@@ -50,47 +48,3 @@ The lightweight CPU solver uses the complete electrode model. It does not load F
 See [Build from source](packaging/windows/README.md), [EitHost integration](docs/eithost-1.5.md) and [the paired benchmark](examples/benchmark/README.md). The `-Source.zip` contains only project files. The `-EitHost.zip` SDK bundle adds a wheel and a preview. Neither archive contains the Windows application.
 
 The included measurement excerpts are from the [published dataset](https://doi.org/10.17632/jpmshx9kkh.2). Cite the software [article](https://doi.org/10.1016/j.softx.2026.102704) and record the versions, mesh, profiles and cycle used. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
-
-## Original research workflows
-
-The [original guide and gallery](https://github.com/CBZ199671/PyEIDORS/blob/a62f8da04f18894ca3bef86f887bc80991b026c1/README.md) covers the classic FEniCS and PyTorch environment, reference experiments and EIDORS comparisons. The [benchmark scripts](scripts/benchmarks/) and [demos](demos/) remain available in the main branch.
-
-## Citation
-
-If you use PyEIDORS in your research, please cite the published software paper.
-
-Chen, B.-Z., Lin, Y.-B., Xiang, Y., Zhang, L.-D., Wang, A.-W., Fan, L.-F., Wang, Z.-Y., & Huang, L. (2026).
-PyEIDORS: An open-source python toolkit for EIT forward modeling and reconstruction of simulated and experimental data.
-*SoftwareX, 34*, Article 102704. <https://doi.org/10.1016/j.softx.2026.102704>
-
-<details>
-<summary>BibTeX</summary>
-
-```bibtex
-@article{Chen2026PyEIDORS,
-  author  = {Chen, Bing-Zhou and Lin, Yu-Bin and Xiang, Yang and Zhang, Liu-Deng and
-             Wang, Ao-Wen and Fan, Li-Feng and Wang, Zhong-Yi and Huang, Lan},
-  title   = {{PyEIDORS}: An open-source python toolkit for {EIT} forward modeling
-             and reconstruction of simulated and experimental data},
-  journal = {SoftwareX},
-  year    = {2026},
-  volume  = {34},
-  pages   = {102704},
-  doi     = {10.1016/j.softx.2026.102704}
-}
-```
-
-</details>
-
-## Affiliation, Laboratory, and Funding
-
-| Item | Details |
-|---|---|
-| Laboratory | 455 Lab |
-| Location | Beijing, China |
-| Affiliation | College of Information and Electrical Engineering, China Agricultural University |
-| Lab Head | Prof. Lan Huang, Prof. Zhong-Yi Wang, and Assoc. Prof. Lifeng Fan |
-
-455 Lab focuses on plant electrophysiological phenotyping, crop root phenotyping, and the monitoring of crop water status. Building on Electrical Impedance Tomography (EIT), the lab develops methods for real-time, in situ, and non-destructive monitoring of electrical conductivity distributions in root zones, ears of corn, and related plant tissues. PyEIDORS is developed within this research context to support advanced EIT modeling, reconstruction, and experimental analysis.
-
-**Funding Statement.** This work was supported by the National Natural Science Foundation of China [Grant Number 62271488].
