@@ -41,6 +41,7 @@ Keep `-Paper` or `--paper` when appending these options.
 | Skip opening reference arrays | `-NoReference` | `--no-reference` |
 | Read the original experiment | `-ArchiveData D:\EIT\Data` | `--archive /path/to/Data` |
 | Change display settings | `-Neighbors 3 -Layers 7` | `--neighbors 3 --layers 7` |
+| Reproduce the historical eight-site interpolation | `-ArchiveKriging` | `--archive-kriging` |
 
 Use `-OutputDirectory .\results\experiment` in PowerShell or prefix the Bash command with `OUTPUT_DIR=results/experiment`. The original experiment folder must contain `runs`. [case.json](case/case.json) identifies the two runs. For other experiments use EitHost or the [array API](../../docs/API.md). A custom range or layer count does not have the same reference as the five-plane cycle 549 case.
 
@@ -57,7 +58,11 @@ Use `-OutputDirectory .\results\experiment` in PowerShell or prefix the Bash com
 | Maximum absolute error after filtering | 2.22 × 10⁻¹⁵ | 2.66 × 10⁻¹⁵ |
 | Fit quality score | 0.779401305 | 0.779401305 |
 
-The five planes use eight neighbors and z from −1 to 1. In a local comparison the 13,250 values differed by at most about 1.03 × 10⁻¹³ and the relative variance by about 5.39 × 10⁻¹². Preserve the two measurements at the endpoints. The three intermediate planes are interpolated estimates. They cannot determine a unique 3D structure.
+The five planes span z = −1 to 1. Stable three-site Kriging preserves both measured fields and estimates the three interior planes. At z = 0 in round 549, the RMS difference across adjacent triangle edges fell from about 0.005818 to 0.001168. The number of predictions clipped to local extrema fell from 2,487 to zero over all three interior planes. This measures continuity before shading. It does not establish spatial accuracy.
+
+The default reference check covers both 2D fields. Select **Legacy Kriging**, or add `--archive-kriging` to `--paper`, to reproduce the historical five planes. With default heights and layer count, the maximum absolute error was about 1.03 × 10⁻¹³ across 13,250 values and 5.39 × 10⁻¹² for relative variance. This historical mode can reproduce the speckles.
+
+The viewer shades area-weighted node values continuously. Choose **Raw cells** for the piecewise constant field. Hover readings and extrema always use original cells. ParaView can display the continuous `display_delta_sigma` or inspect the underlying cell fields.
 
 | Output | Interpretation |
 |---|---|
@@ -76,7 +81,7 @@ import numpy as np
 from pyeidors.eithost import Interpolator, Reconstructor
 
 solver = Reconstructor(paper=True)
-kriging = Interpolator(paper=True)
+kriging = Interpolator()
 planes = []
 with h5py.File("examples/eithost/case/paper_inputs.h5") as data:
     for label in ("lower", "upper"):

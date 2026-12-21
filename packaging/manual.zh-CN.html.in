@@ -86,8 +86,8 @@
 <div class="layers">{{LAYERS}}</div>
 <div class="scale"><span>0.977</span><span>1.000</span><span>1.023</span></div>
 <table class="chart tight"><thead><tr><th>z</th><th>−1</th><th>−0.5</th><th>0</th><th>0.5</th><th>1</th></tr></thead><tbody><tr><td>平均相对方差</td>{{VARIANCE}}</tr></tbody></table>
-<p>色标以 σ = 1 为中心。首尾保留实测平面的重构值，三个中间平面通过克里金插值得到。表中统计的是各层插值模型的平均相对方差。端点为零源于强制保留输入，不能推断实测无噪声。</p>
-<div class="call"><b>复核要点　</b>按单元值和方差比较，允许绝对误差 10⁻⁹。渲染器和色标也会影响图片外观。</div>
+<p>日常模式用稳定三邻域克里金插值。端面保留实测反演值，插值方差为零。颜色按面积加权到节点后连续绘制。“原始单元”可查看着色前的数值场。</p>
+<div class="call"><b>复核　</b>默认核对二维场。勾选“复现旧插值”核对历史五层及方差，旧结果可能重现斑点。</div>
 <footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>05　/　12</b></footer></section>
 <section id="api"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
 <div class="eyebrow">06　/　PLANAR API</div><h2>二维 Python API</h2>
@@ -133,7 +133,7 @@ with h5py.File("examples/eithost/case/paper_inputs.h5") as f:
             stream=name,
         )
         planes.append(field)
-display = Pseudo3D(neighbors=8)
+display = Pseudo3D()
 v = display.reconstruct(*planes, layers=5)
 print(v.values.shape)     # (5, 2650)
 v.save("out/layers.h5")
@@ -144,7 +144,7 @@ v.save("out/layers.vtu")</pre>
 <li>随包数据已经过上位机的时间对齐。保留原有权重、参考和轮次。不要再次添加居中等待帧或只处理末帧。</li></ul>
 <h3>选择显示层</h3>
 <p>默认插值电导率。若需变化量，传 <code>field="change"</code>。默认层高范围为 −1 至 1，横向范围 2.5，轴向范围 1.0。可用 <code>display_z</code> 指定包含两端且严格递增的高度。</p>
-<div class="call gold"><b>结果边界　</b>5 个显示平面可生成 31,800 个显示四面体。增加层数会使显示更细密，采集到的独立测量平面仍为两个。</div>
+<div class="call"><b>复现历史场　</b>用 <code>Pseudo3D(interpolation_mode="archive")</code>。默认模式可选 <code>neighbors=8</code> 扩大稳定邻域。五层仍只含两个实测平面。</div>
 <footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>07　/　12</b></footer></section>
 <section id="volume"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　安装与成像技术手册</span></header>
 <div class="eyebrow">08　/　VOLUME API</div><h2>三维体反演</h2>

@@ -27,7 +27,7 @@ header,.choice{flex-wrap:wrap}#locale{background:white;color:black;border:1px so
 <header><div><div class="tag">PyEIDORS &nbsp; 1.5 &nbsp; / &nbsp; EIT</div>
 <h1><span data-zh="双平面电导率变化与伪三维插值">Two-plane conductivity and pseudo-3D</span></h1>
 <p id="case"></p></div>
-<div class="choice" role="group" aria-label="Field / 显示量"><button id="locale">中文</button><button id="locked" hidden aria-pressed="false"><span data-zh="归档色标 σ">Archive σ</span></button><button id="sigma" aria-pressed="true"><span data-zh="单元 Δσ">Cell Δσ</span></button><button id="uncert" aria-pressed="false"><span data-zh="相对方差">Variance</span></button></div></header>
+<div class="choice" role="group" aria-label="Field / 显示量"><button id="locale">中文</button><button id="locked" hidden aria-pressed="false"><span data-zh="归档色标 σ">Archive σ</span></button><button id="sigma" aria-pressed="true"><span data-zh="变化 Δσ">Δσ</span></button><button id="uncert" aria-pressed="false"><span data-zh="相对方差">Variance</span></button><button id="raw" aria-pressed="false"><span data-zh="原始单元">Raw cells</span></button></div></header>
 <div class="grid">
 <section class="card sources">
 <div class="plane"><div class="row"><h2><span data-zh="上层实测">Upper plane</span></h2><small id="hi"></small></div><canvas class="slice" id="upper" width="570" height="570"></canvas></div>
@@ -43,7 +43,7 @@ header,.choice{flex-wrap:wrap}#locale{background:white;color:black;border:1px so
 <div class="stats"><span><span data-zh="归一化高度 z">Height z</span></span><b id="height"></b><span><span data-zh="切片最小值">Minimum</span></span><b id="min"></b><span><span data-zh="切片最大值">Maximum</span></span><b id="max"></b><span><span data-zh="切片平均相对方差">Mean relative variance</span></span><b id="mean"></b></div>
 </section></div>
 <section class="card legend"><h2 id="scale"></h2><div class="bar"><div class="gradient" id="gradient"></div><div class="row small"><span id="left"></span><span id="center"></span><span id="right"></span></div></div><p id="counts"></p></section>
-<footer><p id="note"></p><p><span data-zh="上下两层分别由 208 个实测电压差经加权 NOSER 反演得到。中间层来自各向异性泛克里金插值，仅用于显示。没有跨层电压观测，无法据此确认真实的三维结构。">Weighted NOSER reconstructs each measured plane from 208 voltage differences. The interior planes are anisotropic universal Kriging estimates for display. There are no cross-plane voltage observations to establish a physical 3D structure.</span></p>
+<footer><p id="method"></p><p id="note"></p><p><span data-zh="上下两层分别由 208 个实测电压差经加权 NOSER 反演得到。中间层来自各向异性泛克里金插值，仅用于显示。没有跨层电压观测，无法据此确认真实的三维结构。">Weighted NOSER reconstructs each measured plane from 208 voltage differences. The interior planes are anisotropic universal Kriging estimates for display. There are no cross-plane voltage observations to establish a physical 3D structure.</span></p>
 <p><span data-zh="Δσ 表示相对单位背景的模型变化量。相对方差描述插值模型的不确定性，端面按定义固定为零，实际测量仍有误差。">Δσ is the change from unit background. Relative variance describes interpolation uncertainty. The endpoints preserve their inputs and have zero interpolation variance, though measurements may contain noise. </span><a href="report.json"><span data-zh="查看数值报告">Open numerical report</span></a></p></footer>
 </main>
 <script>
@@ -52,7 +52,7 @@ const d=__PAYLOAD__;
 const $=id=>document.getElementById(id), put=(id,x)=>$(id).textContent=x, last=d.z.length-1;
 const bound=Math.max(1e-12,...d.delta.map(row=>Math.max(...row.map(Math.abs)))), vmax=Math.max(.001,...d.variance.map(row=>Math.max(...row)));
 const palette=[[[22,80,153],[107,183,220],[246,246,235],[241,155,104],[171,48,44]],[[244,248,247],[130,198,186],[18,105,109],[20,44,82]]];
-let absolute=false, uncertain=false, rows=d.delta, layer=Math.floor(last/2),angle=0, maps=[];
+let raw=false, absolute=false, uncertain=false, rows=d.delta, layer=Math.floor(last/2),angle=0, maps=[];
 let zh=false;
 const tr=(en,cn)=>zh?cn:en;
 $("locked").hidden=!d.lockedScale;
@@ -64,26 +64,23 @@ function localize(){
    el.textContent=zh?el.dataset.zh:el.dataset.en;
  });
  put("case",tr("Cycle "+d.block+"  ·  acquisition skew "+d.skew.toFixed(2)+" ms  ·  16 electrodes","第 "+d.block+" 轮　·　分时采集间隔 "+d.skew.toFixed(2)+" ms　·　16 电极"));
- if(d.history?.[0])put("note",tr(
-    "Image Kalman updates, lower "+d.history[0]+", upper "+d.history[1]+". "+(d.lockedScale?"The archive view smooths nodes using area weights. Hover values and extrema use the original cells.":""),
-    "下层与上层分别完成 "+d.history[0]+"、"+d.history[1]+" 次图像域 Kalman 更新。"+(d.lockedScale?"归档色标视图对节点做面积加权平滑，悬停读数和极值保留单元原值。":"")));
+ const legacy=d.interpolationMode==="archive";
+ put("method",legacy?tr("Historical eight-site Kriging. Intermediate layers may show artifacts. Use the default stable mode for new work.","历史八邻域克里金复算。中间层可能出现斑点，日常成像请使用默认稳定模式。"):
+   tr("Stable Kriging · "+d.neighbors+" sites per plane","稳定克里金插值 · 每平面 "+d.neighbors+" 个邻域点"));
+ put("note",(d.history?.[0]?tr("Kalman updates · lower "+d.history[0]+", upper "+d.history[1]+". ","下层与上层分别完成 "+d.history[0]+"、"+d.history[1]+" 次 Kalman 更新。"):"")+
+   tr("Colors interpolate area-weighted node values. Select Raw cells to inspect the original field. Readings and extrema always use cell values.",
+   "默认按单元面积加权到节点并连续着色。选择“原始单元”可查看分片常数场，悬停读数和极值始终取单元原值。"));
  put("hi",d.labels[1]);put("lo",d.labels[0]);
  put("counts",d.cells.length.toLocaleString("en-US")+tr(" cells / plane · "," 单元 / 层　·　")+d.count.toLocaleString("en-US")+tr(" tetrahedra"," 四面体"));
 }
 $("layer").max=last;$("layer").value=layer;
-function color(v) {
- const p=palette[+uncertain],x=(uncertain?v/vmax:(1+v/bound)/2)*(p.length-1);
- const a=Math.min(p.length-2,Math.max(0,Math.floor(x))),f=x-a;
- return "rgb("+p[a].map((u,j)=>Math.round(u*(1-f)+p[a+1][j]*f)).join(",")+")";
-}
-function raster(row) {
- const canvas=document.createElement("canvas");canvas.width=canvas.height=720;
- const c=canvas.getContext("2d");c.lineWidth=1.25;c.lineJoin="round";
- d.cells.forEach((cell,i)=>{
-   c.beginPath();cell.forEach((index,j)=>{const [x,y]=d.xy[index];c[j?"lineTo":"moveTo"](360+356*x,360-356*y)});
-   c.closePath();c.strokeStyle=c.fillStyle=color(row[i]);c.fill();c.stroke();
+// Use one palette in both modes. Changing shading must not change the scale.
+function colorTable(){
+ const p=absolute?[[37,99,235],[248,250,252],[220,38,38]]:palette[+uncertain];
+ return Array.from({length:4097},(_,i)=>{
+   const x=i/4096*(p.length-1),a=Math.min(p.length-2,Math.floor(x)),f=x-a;
+   return p[a].map((u,j)=>Math.round(u*(1-f)+p[a+1][j]*f));
  });
- return canvas;
 }
 // Area-weighted nodal values and barycentric shading are for display only.
 // The pointer, extrema and exported files always retain the original cells.
@@ -95,7 +92,7 @@ const cells=d.cells.map(([i,j,k])=>{
    xMin:Math.floor(Math.min(x0,x1,x2)),xMax:Math.ceil(Math.max(x0,x1,x2)),
    yMin:Math.floor(Math.min(y0,y1,y2)),yMax:Math.ceil(Math.max(y0,y1,y2))};
 });
-function smooth(row){
+function raster(row,table){
  const canvas=document.createElement("canvas");canvas.width=canvas.height=720;
  const c=canvas.getContext("2d"), img=c.createImageData(720,720);
  const sums=new Float64Array(vertices.length), total=new Float64Array(vertices.length);
@@ -104,18 +101,18 @@ function smooth(row){
    for(const id of [i,j,k]){sums[id]+=row[n]*weight;total[id]+=weight}
  });
  const nodal=sums.map((x,i)=>x/total[i]);
- const {center,range}=d.lockedScale;
- for(const {i,j,k,x0,y0,ax,ay,bx,by,det,xMin,xMax,yMin,yMax} of cells){
+ const {center,range}=absolute?d.lockedScale:{center:uncertain?vmax/2:0,range:uncertain?vmax/2:bound};
+ for(let n=0;n<cells.length;n++){
+   const {i,j,k,x0,y0,ax,ay,bx,by,det,xMin,xMax,yMin,yMax}=cells[n];
    const a=nodal[i],du=nodal[j]-a,dv=nodal[k]-a;
    for(let y=yMin;y<=yMax;y++)for(let x=xMin;x<=xMax;x++){
      const dx=x+.5-x0,dy=y+.5-y0;
      const u=(dx*by-dy*bx)/det,v=(ax*dy-ay*dx)/det;
-     if(u<0||v<0||u+v>1)continue;
-     const ratio=Math.max(-1,Math.min(1,(a+u*du+v*dv-center)/range));
-     const t=Math.abs(ratio), pos=4*(720*y+x);
-     img.data[pos]=248-t*(ratio>0?28:211);
-     img.data[pos+1]=250-t*(ratio>0?212:151);
-     img.data[pos+2]=252-t*(ratio>0?214:17);
+     if(u< -1e-10||v< -1e-10||u+v>1+1e-10)continue;
+     const value=raw?row[n]:a+u*du+v*dv;
+     const index=Math.max(0,Math.min(4096,Math.round(2048*(1+(value-center)/range))));
+     const rgb=table[index],pos=4*(720*y+x);
+     img.data[pos]=rgb[0];img.data[pos+1]=rgb[1];img.data[pos+2]=rgb[2];
      img.data[pos+3]=255;
    }
  }
@@ -151,7 +148,9 @@ function update(){
 function mode(flag,lock=false){
  absolute=lock;uncertain=flag;
  rows=lock?d.delta.map(r=>r.map(v=>v+1)):flag?d.variance:d.delta;
- maps=rows.map(lock?smooth:raster);
+ const table=colorTable();
+ maps=rows.map(row=>raster(row,table));
+ $("raw").setAttribute("aria-pressed",String(raw));
  $("locked").setAttribute("aria-pressed",String(lock));
  $("sigma").setAttribute("aria-pressed",String(!flag&&!lock));$("uncert").setAttribute("aria-pressed",String(flag));
  paint($("upper"),last);paint($("lower"),0);
@@ -166,6 +165,7 @@ function mode(flag,lock=false){
  put("scale",flag?tr("Relative variance","归一化相对方差"):tr("Δσ · model change","Δσ · 模型相对值"));put("left",flag?"0":(-bound).toFixed(5));put("center",flag?(vmax*.5).toFixed(3):"0");
  put("right",flag?vmax.toFixed(3):bound.toFixed(5));update();
 }
+$("raw").onclick=()=>{raw=!raw;mode(uncertain,absolute)};
 $("locked").onclick=()=>mode(false,true);$("sigma").onclick=()=>mode(false);$("uncert").onclick=()=>mode(true);
 $("layer").oninput=e=>{layer=+e.target.value;update()};$("angle").oninput=e=>{angle=+e.target.value;stack()};
 let drag;

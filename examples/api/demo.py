@@ -58,6 +58,8 @@ def make_report(folder):
     stats = {
         "measured_display_shape": list(shape),
         "measured_archive_atol": 1e-9,
+        "display_interpolation": "stable",
+        "archive_interpolation_checked_separately": True,
         "stream_updates": 6,
         "synthetic_3d_channels": int(measured.size),
         "synthetic_3d_cells": len(cells),
@@ -67,7 +69,10 @@ def make_report(folder):
         json.dumps(stats, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     # Only synthetic geometry goes into the interactive section. Exact arrays stay in HDF5.
-    mesh = [nodes.round(9).tolist(), cells.tolist(), change.tolist()]
+    from pyeidors.api import project_cells_to_nodes
+
+    nodal = project_cells_to_nodes(nodes, cells, change)
+    mesh = [nodes.round(9).tolist(), cells.tolist(), change.tolist(), nodal.tolist()]
     template = (HERE / "report.html").read_text(encoding="utf-8")
     page = template.replace(
         "/*MESH*/null", json.dumps(mesh, separators=(",", ":"), allow_nan=False)

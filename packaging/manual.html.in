@@ -86,8 +86,8 @@
 <div class="layers">{{LAYERS}}</div>
 <div class="scale"><span>0.977</span><span>1.000</span><span>1.023</span></div>
 <table class="chart tight"><thead><tr><th>z</th><th>−1</th><th>−0.5</th><th>0</th><th>0.5</th><th>1</th></tr></thead><tbody><tr><td>Mean relative variance</td>{{VARIANCE}}</tr></tbody></table>
-<p>Kriging estimates the three inner planes. Colors center on σ = 1. Preserving inputs gives zero endpoint interpolation variance. Measurement noise may still be present.</p>
-<div class="call"><b>Acceptance.</b> Compare arrays with an absolute tolerance of 10⁻⁹. Rendering can vary.</div>
+<p>Stable three-site Kriging preserves both inputs with zero endpoint interpolation variance. Colors interpolate area-weighted node values. Choose <b>Raw cells</b> to inspect the original field.</p>
+<div class="call"><b>Verification.</b> The default check covers 2D. Select <b>Legacy Kriging</b> for the historical five planes and variance. Speckles may recur in this mode.</div>
 <footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>05　/　12</b></footer></section>
 <section id="api"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
 <div class="eyebrow">06　/　PLANAR API</div><h2>The 2D Python API</h2>
@@ -133,7 +133,7 @@ with h5py.File("examples/eithost/case/paper_inputs.h5") as f:
             stream=name,
         )
         planes.append(field)
-display = Pseudo3D(neighbors=8)
+display = Pseudo3D()
 v = display.reconstruct(*planes, layers=5)
 print(v.values.shape)     # (5, 2650)
 v.save("out/layers.h5")
@@ -144,7 +144,7 @@ v.save("out/layers.vtu")</pre>
 <li>The included data already use the timing alignment from EitHost. Keep the supplied weights, reference and cycle numbers. Do not repeat the centering delay or skip the filter history.</li></ul>
 <h3>Choose display planes</h3>
 <p>Interpolation uses conductivity by default. Set <code>field="change"</code> for differences. The default z interval is −1 to 1, with spatial range 2.5 and axial range 1.0. For custom heights, supply strictly increasing <code>display_z</code> including both endpoints.</p>
-<div class="call"><b>Interpretation.</b> Five planes yield 31,800 display tetrahedra. More layers refine the display. The acquisition still contains two independent measurement planes.</div>
+<div class="call"><b>Historical fields.</b> Use <code>Pseudo3D(interpolation_mode="archive")</code>. For wider stable patches set <code>neighbors=8</code>. Only the two endpoints are measured.</div>
 <footer><span>PyEIDORS 1.5.0　·　Windows x64　/　Python SDK</span><b>07　/　12</b></footer></section>
 <section id="volume"><header><b>PyEIDORS　/　1.5</b><span>EitHost　·　Installation and Imaging Manual</span></header>
 <div class="eyebrow">08　/　VOLUME API</div><h2>Volumetric inversion</h2>

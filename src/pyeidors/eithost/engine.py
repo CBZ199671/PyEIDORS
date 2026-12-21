@@ -41,6 +41,8 @@ def _write_frame(group, result, elapsed):
 
 
 def _volume(engine, payload, out):
+    from .kriging import Interpolator
+
     with h5py.File(BytesIO(payload), "r") as f:
         if _attribute(f, "schema") != REQUEST_SCHEMA:
             raise ValueError("Unsupported Kriging request schema")
@@ -49,8 +51,15 @@ def _volume(engine, payload, out):
             "axial_range_factor",
             "spatial_range_factor",
             "neighborhood_size",
+            "interpolation_mode",
         }:
             raise ValueError("Unsupported interpolation settings")
+        # The calibrated 2D mesh and temporal filter do not select the
+        # legacy interpolation kernel. Old clients send no mode.
+        mode = config.pop("interpolation_mode", "stable")
+        if engine.interpolator is None or engine.interpolation_mode != mode:
+            engine.interpolator = Interpolator.from_mode(mode)
+            engine.interpolation_mode = mode
         arrays = {}
         for name in (
             "node_coords",
@@ -66,7 +75,7 @@ def _volume(engine, payload, out):
             if ds.ndim not in (1, 2) or ds.size > 500_000 or ds.dtype.kind not in "fiu":
                 raise ValueError(f"Invalid numeric dataset: {name}")
             arrays[name] = ds[...]
-        result = engine.interpolate(
+        result = engine.interpolator.interpolate(
             **arrays,
             **config,
             parameter_entity=_attribute(f, "parameter_entity"),
@@ -85,17 +94,14 @@ class Engine:
         self.paper = paper
         self.solver = None
         self.interpolator = None
+        self.interpolation_mode = None
 
     def execute(self, command, payload):
         # A dedicated pseudo worker never loads a CEM model or a temporal state.
         stream = BytesIO()
         if command == "pseudo3d_kriging":
-            if self.interpolator is None:
-                from .kriging import Interpolator
-
-                self.interpolator = Interpolator(paper=self.paper)
             with h5py.File(stream, "w") as out:
-                _volume(self.interpolator, payload, out)
+                _volume(self, payload, out)
             return stream.getvalue()
         if command not in ("reconstruct", "reconstruct_sequence"):
             raise ValueError(f"Unsupported reconstruction command {command}")

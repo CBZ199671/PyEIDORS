@@ -3,6 +3,7 @@ param(
     [ValidateSet('Auto','Portable','Docker')] [string] $Runtime = 'Auto',
     [switch] $Paper,
     [switch] $NoReference,
+    [switch] $ArchiveKriging,
     [switch] $Open,
     [ValidateSet('lower','upper')] [string] $Plane,
     [string] $ArchiveData,
@@ -12,7 +13,7 @@ param(
     [string] $Lower,
     [string] $Upper,
     [ValidateRange(2,9)] [int] $Layers = 5,
-    [ValidateSet(3,8)] [int] $Neighbors = 8,
+    [ValidateSet(3,8)] [int] $Neighbors = 3,
     [double] $Height = 2.0,
     [double] $AxialRangeFactor = 1.0
 )
@@ -24,17 +25,20 @@ if ($Runtime -eq 'Auto') {
 }
 if (-not $OutputDirectory) {
     $sub = if ($Paper) { 'paper-1.5' } else { 'eithost-1.5' }
+    if ($ArchiveKriging) { $sub += '-archive' }
     if ($Plane) { $sub += '-' + $Plane }
     if ($PSBoundParameters.ContainsKey('Block')) { $sub += '-' + $Block }
     $OutputDirectory = Join-Path $root ('results\' + $sub)
 }
 $out = (New-Item -ItemType Directory -Path $OutputDirectory -Force).FullName
 $culture = [Globalization.CultureInfo]::InvariantCulture
+if ($ArchiveKriging -and -not $PSBoundParameters.ContainsKey('Neighbors')) { $Neighbors = 8 }
 $solver = @(
     '--layers', $Layers.ToString(), '--neighbors', $Neighbors.ToString(),
     '--height', $Height.ToString('R', $culture), '--axial-range-factor', $AxialRangeFactor.ToString('R', $culture)
 )
 if ($Paper) { $solver += '--paper' }
+if ($ArchiveKriging) { $solver += '--archive-kriging' }
 if ($NoReference) { $solver += '--no-reference' }
 if ($Plane) { $solver += @('--plane', $Plane.ToLowerInvariant()) }
 if ($ArchiveData) { $archive = (Resolve-Path -LiteralPath $ArchiveData).ProviderPath }

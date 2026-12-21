@@ -101,7 +101,9 @@ public sealed class Launcher
         Caption("Upper","上层二维  ·  EIT-02","Upper 2D plane  ·  EIT-02");
         Caption("ChooseSource","选择原始 Data","Select Data");
         Caption("ResetSource","用内置数据","Use example");
-        Caption("Verify","与第 549 轮归档数值比对","Check against cycle 549 reference");
+        Caption("Verify","核对第 549 轮","Verify cycle 549");
+        Caption("ArchiveKriging","复现旧插值","Legacy Kriging");
+        Get<CheckBox>("ArchiveKriging").ToolTip=Text("默认使用稳定三邻域插值。仅在需要对照历史结果时启用旧八邻域算法，插值层可能有斑点。","Stable three-site interpolation is the default. Use the original eight-site algorithm for archival comparisons only. It may produce speckled layers.");
         Label("GridInfo","16 电极  ·  208 通道  ·  2,650 单元","16 electrodes  ·  208 channels  ·  2,650 cells");
         Caption("OutputChooser","更改目录","Change folder");
         Label("ImageHelp","每次运行单独保存。切换到原始 Data 时，请选择与内置样例相同的实验。其他实验可通过 EitHost 或 Python 接口处理。",
@@ -141,6 +143,7 @@ public sealed class Launcher
     {
         int i=Get<ComboBox>("Mode").SelectedIndex;
         Get<ComboBox>("Layers").IsEnabled=i==0;
+        Get<CheckBox>("ArchiveKriging").IsEnabled=i==0;
         Label("RoundCaption",i==1?"目标轮次  116–549":"目标轮次  145–549",i==1?"Cycle  116–549":"Cycle  145–549");
         Get<CheckBox>("Verify").IsEnabled=Get<TextBox>("Round").Text=="549";
     }
@@ -209,11 +212,14 @@ public sealed class Launcher
         string args="-B -X utf8 -u "+Quote(FileAt(@"examples\eithost\reproduce.py"))+" --paper --output "+Quote(runDir)
             +" --block "+stop+" --layers "+layers;
         if(plane!=0) args+=plane==1?" --plane lower":" --plane upper";
+        bool legacy=plane==0 && Get<CheckBox>("ArchiveKriging").IsChecked==true;
+        if(legacy) args+=" --archive-kriging";
         if(!verify) args+=" --no-reference";
         if(archive.Length>0) args+=" --archive "+Quote(archive);
         string done=Text("重构完成，可查看结果。","Reconstruction complete. View the result.");
         if(verify) done=Text("重构完成，归档数值比对通过。","Reconstruction complete. Archive check passed.");
-        if(verify && plane==0 && layers!=5) done=Text("重构完成，二维场比对通过。自选层数不比对体数据。","Complete. 2D fields checked. Custom volume has no reference.");
+        if(verify && plane==0 && !legacy) done=Text("二维场核对通过，中间层采用稳定插值。","2D fields verified. Stable interpolation applied.");
+        if(verify && legacy && layers!=5) done=Text("重构完成，二维场比对通过。自选层数不比对体数据。","Complete. 2D fields checked. Custom volume has no reference.");
         RunProcess(FileAt(@"runtime\win64\python.exe"),args,false,runDir,done);
     }
     void Prepare()

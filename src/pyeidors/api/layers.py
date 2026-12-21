@@ -11,16 +11,21 @@ from .fields import Image, LayeredImage
 
 
 class Pseudo3D:
-    """Cache Kriging geometry and plans when updating a two-plane display."""
+    """Cache geometry and plans. Stable defaults match EitHost (3 sites).
+
+    Use neighbors=8 for stabilized wider patches. interpolation_mode="archive"
+    reproduces the original 8-site reference, including its numerical artifacts.
+    """
 
     def __init__(
         self,
         *,
-        neighbors: int = 8,
+        neighbors: int | None = None,
+        interpolation_mode: str = "stable",
         axial_range: float = 1.0,
         spatial_range: float = 2.5,
     ):
-        self._backend = Interpolator(paper=True)
+        self._backend = Interpolator.from_mode(interpolation_mode)
         self.neighbors = neighbors
         self.axial_range = axial_range
         self.spatial_range = spatial_range
@@ -133,14 +138,18 @@ def reconstruct_pseudo3d(
     lower: Image,
     upper: Image,
     *,
-    neighbors: int = 8,
+    neighbors: int | None = None,
+    interpolation_mode: str = "stable",
     axial_range: float = 1.0,
     spatial_range: float = 2.5,
     **kwargs,
 ) -> LayeredImage:
     """Make a display from two reconstructed planes. Reuse Pseudo3D for streaming."""
     return Pseudo3D(
-        neighbors=neighbors, axial_range=axial_range, spatial_range=spatial_range
+        neighbors=neighbors,
+        interpolation_mode=interpolation_mode,
+        axial_range=axial_range,
+        spatial_range=spatial_range,
     ).reconstruct(lower, upper, **kwargs)
 
 
@@ -149,12 +158,16 @@ def interpolate_pseudo3d(
     cells: ArrayLike,
     values: ArrayLike,
     *,
-    neighbors: int = 8,
+    neighbors: int | None = None,
+    interpolation_mode: str = "stable",
     axial_range: float = 1.0,
     spatial_range: float = 2.5,
     **kwargs,
 ) -> LayeredImage:
     """Make a display from real cell arrays of shape (2, n_triangles)."""
     return Pseudo3D(
-        neighbors=neighbors, axial_range=axial_range, spatial_range=spatial_range
+        neighbors=neighbors,
+        interpolation_mode=interpolation_mode,
+        axial_range=axial_range,
+        spatial_range=spatial_range,
     ).interpolate(nodes, cells, values, **kwargs)

@@ -6,6 +6,7 @@ sub=eithost-1.5
 for flag in "$@"; do if [[ "$flag" == --paper ]]; then sub=paper-1.5; fi; done
 for ((pos=1; pos<=$#; pos++)); do
     case "${!pos}" in
+        --archive-kriging) sub="$sub-archive" ;;
         --plane|--block)
             next=$((pos+1)); value="${!next:-}"
             if [[ "$value" =~ ^(lower|upper|[0-9]+)$ ]]; then sub="$sub-$value"; fi ;;
@@ -29,7 +30,7 @@ args=(run --rm --pull=never --platform linux/amd64 --network none --workdir /tmp
 params=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --paper|--no-reference) params+=("$1"); shift ;;
+        --paper|--no-reference|--archive-kriging) params+=("$1"); shift ;;
         --archive)
             archive="$(cd -- "${2:?Data directory required}" && pwd -P)"
             args+=(--volume "$(native_path "$archive"):/archive:ro")
@@ -38,7 +39,7 @@ while [[ $# -gt 0 ]]; do
         --plane|--block|--single|--lower|--upper|--layers|--height|--neighbors|--axial-range-factor)
             params+=("$1" "${2:?value required}")
             shift 2 ;;
-        *) echo "Usage: bash run.sh [--paper [--plane lower|upper] [--no-reference]] [--archive DATA] [--block N [--single FILE | --lower FILE --upper FILE]] [--layers 5] [--height 2] [--neighbors 8] [--axial-range-factor 1]" >&2; exit 2 ;;
+        *) echo "Usage: bash run.sh [--paper [--plane lower|upper] [--no-reference] [--archive-kriging]] [--archive DATA] [--block N [--single FILE | --lower FILE --upper FILE]] [--layers 5] [--height 2] [--neighbors 3|8] [--axial-range-factor 1]" >&2; exit 2 ;;
     esac
 done
 "$cli" "${args[@]}" "$image" /opt/final_venv/bin/python -u \

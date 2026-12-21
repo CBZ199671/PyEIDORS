@@ -104,6 +104,7 @@ src/pyeidors/api/_quality.py
 src/pyeidors/api/fields.py
 src/pyeidors/api/layers.py
 src/pyeidors/api/planar.py
+src/pyeidors/api/projection.py
 src/pyeidors/api/spatial.py
 src/pyeidors/config/__init__.py
 src/pyeidors/core_system.py
@@ -160,6 +161,7 @@ src/pyeidors/visualization/__init__.py
 src/pyeidors/visualization/eit_plots.py
 tests/eithost/test_api.py
 tests/eithost/test_archive.py
+tests/eithost/test_continuity.py
 tests/eithost/test_kriging.py
 tests/eithost/test_paper.py
 tests/eithost/test_physics.py

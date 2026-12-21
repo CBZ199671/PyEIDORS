@@ -114,7 +114,7 @@ with h5py.File("examples/eithost/case/paper_inputs.h5", "r") as f:
             g["reference"][:], g["target"][:], weights=g["weights"][:],
             blocks=g["block"][:], stream=label,
         ))
-display = Pseudo3D(neighbors=8)
+display = Pseudo3D()
 volume = display.reconstruct(*images, layers=5)
 print(volume.values.shape, volume.relative_variance.shape)
 ```
@@ -134,14 +134,28 @@ from pyeidors.api import interpolate_pseudo3d
 volume = interpolate_pseudo3d(
     lower.nodes, lower.cells, np.stack([lower.change, upper.change]),
     source_z=(-1, 1), display_z=[-1, -0.4, 0.0, 0.5, 1],
-    quality=[lower.quality, upper.quality], neighbors=8,
+    quality=[lower.quality, upper.quality],
 )
 xyz, tetrahedra, values, variance = volume.as_tetrahedra()
 ```
 
 - `reconstruct_pseudo3d` 默认插值 `conductivity`，可改用 `field="change"`。它核对两个来源的坐标、连接顺序、背景和输入模式。调用者负责时间配对和几何对齐。复数图请先明确选择实部、虚部或幅值，再用数组接口。
-- `source_z` 与节点使用一致的坐标尺度，按下层、上层排序。可指定均匀层数 `layers` 或给出严格递增且包含两端的 `display_z`。默认 5 层，8 邻点，`spatial_range=2.5`、`axial_range=1.0`。实时显示建议复用 `Pseudo3D`，缓存网格和插值系数。
+- `source_z` 与节点使用一致的坐标尺度，按下层、上层排序。可指定均匀层数 `layers` 或给出严格递增且包含两端的 `display_z`。默认 5 层，3 邻点，`spatial_range=2.5`、`axial_range=1.0`。实时显示建议复用 `Pseudo3D`，缓存网格和插值系数。
 - `values` 和 `relative_variance` 形状均为 `(层数, 单元数)`。两端保持输入且方差为零。相对方差描述插值模型的不确定性。中间层没有跨层观测。调用 `as_tetrahedra()` 生成显示体网格及相邻层中点值，二维平面原值保存在 HDF5 中。
+
+### 选择插值和显示方式
+
+默认 `Pseudo3D()` 与 EitHost 同用稳定三邻域。`Pseudo3D(neighbors=8)` 采用经半正定投影修正的宽邻域。使用第 549 轮的实测时序对照旧论文时，显式选择 `Pseudo3D(interpolation_mode="archive")`。旧算法保留原有的八邻域图距离和方差公式，可能产生中间层斑点。切换模式不改变上下端面。`measurements.py --verify` 另算历史场核对归档，默认导出稳定场。加 `--archive-kriging` 可导出历史场，请另选输出目录。
+
+JSON 的 `pseudo3d` 请求在 `display` 中设置 `interpolation_mode`，`interpolate` 请求在 `options` 中设置。worker 的 HDF5 请求用 `config_json`，日常调用无需添加新字段。结果元数据里的 `interpolation_mode`、`neighborhood_size`、`max_abs_weight` 与 `guarded_values` 分别记录模式、邻域数、最大权重绝对值与极值截断次数。
+
+```python
+from pyeidors.api import project_cells_to_nodes
+nodal = project_cells_to_nodes(volume.nodes, volume.cells, volume.values)
+print(nodal.shape, volume.metadata["interpolation_mode"])
+```
+
+该函数接受形状为 `(单元数,)` 或 `(层数, 单元数)` 的实数或复数场，按三角形面积或四面体体积加权。SVG 使用节点间连续插值，VTU 的 `PointData` 额外保存 `display_*` 字段。定量分析使用原始 HDF5 数组或 VTU 的 `CellData`。
 
 ### 真实三维 CEM
 

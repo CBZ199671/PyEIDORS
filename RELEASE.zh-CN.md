@@ -2,6 +2,13 @@
 
 **Windows x64** · **Python 3.10–3.12** · [English](https://github.com/CBZ199671/PyEIDORS/blob/v1.5.0/RELEASE.md)
 
+## 1.5 新功能
+
+- **Windows 直接运行。** 可独立使用 CPU 后端，或在 EitHost 中选择后端目录。支持可选 Docker 运行环境，保留经典 FEniCS 工作流。
+- **实测二维与伪三维。** 使用 2,650 个三角形的网格，上下层分别处理 405 帧与 434 帧。默认稳定三邻域克里金插值精确保留端面，扩大邻域时修正协方差几何。
+- **连续成像。** 查看器按面积加权到节点，支持切换“原始单元”。HDF5 保留数值数组，VTU 同时提供单元值和显示场。
+- **独立开发。** Python 与 JSON 接口支持单帧、时序、双平面插值和独立的三维 CEM 仿真反演。提供中英文示例与技术手册。
+
 ## 按需选择一个附件
 
 | 使用场景 | 发布附件 |
@@ -23,8 +30,8 @@ Windows CPU 版自带 Python 3.11.14，启动器需要 Windows 10/11 x64 和 .NE
 
 ## 复现与兼容性
 
-[公开测量数据](https://doi.org/10.17632/jpmshx9kkh.2)的示例包含两层共 839 帧。第 549 轮的示例会将两个二维重构场和五层伪三维场与数值参考结果比较。中间三层由插值生成。完整三维示例单独使用仿真测量。CPU 求解器采用完整电极模型和固定版本的数值依赖。旧版 FEniCS 工作流需要原有环境。
+[公开测量数据](https://doi.org/10.17632/jpmshx9kkh.2)的示例包含两层共 839 帧。第 549 轮默认核对两幅二维场，中间三层用稳定插值生成。若要核对历史五层及相对方差，请勾选“复现旧插值”，或在 `--paper` 后添加 `--archive-kriging`。历史算法会保留原有斑点。完整三维示例单独使用仿真测量。CPU 求解器采用完整电极模型和固定版本的数值依赖。旧版 FEniCS 工作流需要原有环境。
 
-请分开保留已有版本，升级前备份 `results`。安装程序会为当前用户创建开始菜单入口，可在 Windows 的“已安装的应用”卸载。支持 WSL 工作进程的旧版上位机可使用兼容启动入口。详见 [API 手册](https://github.com/CBZ199671/PyEIDORS/blob/v1.5.0/docs/API.zh-CN.md)及[兼容性说明](https://github.com/CBZ199671/PyEIDORS/blob/v1.5.0/docs/compatibility.zh-CN.md)。
+安装程序会为当前用户创建开始菜单入口，可在 Windows 的“已安装的应用”卸载。支持 WSL 工作进程的旧版上位机可使用兼容启动入口。详见 [API 手册](https://github.com/CBZ199671/PyEIDORS/blob/v1.5.0/docs/API.zh-CN.md)及[兼容性说明](https://github.com/CBZ199671/PyEIDORS/blob/v1.5.0/docs/compatibility.zh-CN.md)。
 
 Windows 程序未签名。请从可信来源下载并核对 `SHA256SUMS.txt`。第三方组件及数据集条款见源码许可与第三方说明。

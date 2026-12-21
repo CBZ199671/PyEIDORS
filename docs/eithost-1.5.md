@@ -41,7 +41,7 @@ The CPU setup uses the project environment. The optional classic developer image
 
 Start with separate output folders. Keep original archives intact. If a native HDF5 operation fails on a long or non-ASCII path, try a short writable local path. Do not mix meshes with different canonical ordering.
 
-- **Measured workflow.** Select a 2,650-cell profile, mesh size 0.08, weighted NOSER with λ = 0.01, target minus reference, image Kalman and relative process noise 0.05. For display use five planes over normalized height 2, eight neighbors, spatial range 2.5 and axial range 1. The host still controls explicit numerical settings. The cycle 549 baseline starts at cycle 116 for the lower plane and 145 for the upper plane. Both use reference epoch 2. Maintain independent continuous states.
+- **Measured workflow.** Select a 2,650-cell profile, mesh size 0.08, weighted NOSER with λ = 0.01, target minus reference, image Kalman and relative process noise 0.05. For display use five planes over normalized height 2, three neighbors, spatial range 2.5 and axial range 1. The host still controls explicit numerical settings. The cycle 549 baseline starts at cycle 116 for the lower plane and 145 for the upper plane. Both use reference epoch 2. Maintain independent continuous states.
 - **Legacy control.** Use `docker-real` or `cpu-real`, size 0.08, NOSER λ = 0.1, target minus reference and no temporal filtering. The measurement excerpt already includes channel weights.
 - **Pairing.** EitHost validates the devices, cycles, slots, quality and reference epochs for two time-divided planes. Each has separate reference and weights. The host derives `layer_quality` from image quality, fit and dynamic diagnostics. The measured example uses the public host's fit rule. The legacy example uses relative residuals.
 - **Complex routes.** Use the real and imaginary parts from one reference epoch. Magnitude-only archives must remain on a magnitude route. The public measured excerpt is magnitude-only.
@@ -63,6 +63,12 @@ The adjacent protocol drives −1 at electrode s and +1 at s+1. For k from 2 thr
 The legacy mesh defaults to 3,806 cells, a physical radius of 0.025 m, display radius 1 and contact parameter 10⁻⁶. Both models use P1 potentials, cellwise constant conductivity and the complete electrode boundary model. Reciprocity reuses 16 drive solutions for the 208-row Jacobian and contact derivative. The measured NOSER diagonal uses the square root of the weighted normal matrix diagonal. The legacy baseline uses the unweighted diagonal.
 
 The measured image filter acts on conductivity. Keep states separate by device, session and reference. EitHost has already waited two frames for the centered time alignment. Do not repeat that delay on the supplied data. Use the same ordered mesh and matched times for both planes. Interpolation preserves endpoints, and the variance describes model uncertainty. The three inner planes do not add cross-plane voltage observations.
+
+### Stable and historical interpolation
+
+The measured mesh and fast image Kalman history are independent of the interpolation mode. Stable Kriging uses shortest paths along mesh edges (nodes) or the shared-edge dual graph (cells), a Matérn 3/2 kernel and an affine axial drift. A three-site metric is Euclidean. For wider patches, the operator projects the anchored Gram matrix to the positive semidefinite cone, restores target radii and checks the covariance by Cholesky factorization. The per-plane diagonal term is 10⁻⁶ + 0.1(1 − q)² with the supplied quality q. This prevents the very large, opposing weights that can appear with the original eight-site patch metric.
+
+By default `pseudo3d_kriging` uses stable interpolation on both mesh profiles. For historical comparisons only, set `interpolation_mode` to `"archive"` in the HDF5 `config_json` and use eight sites. This preserves the earlier distance, quality quantization and relative variance calculation. Older backends may reject this optional key. Omit it for live requests. See [the numerical check](../examples/eithost/README.md) and [API](API.md).
 
 ## Exchange, recovery and references
 

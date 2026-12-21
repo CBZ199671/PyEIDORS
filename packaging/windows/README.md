@@ -6,7 +6,7 @@ A clean checkout or the complete `-Source.zip` is sufficient. Git history is unn
 
 ## 1. Prepare the backend and SDK
 
-In Bash on Linux or WSL, from the repository root with uv available, run the following. The expected case is round 549 with both planes. The report must match the archived 2D and pseudo-3D fields.
+In Bash on Linux or WSL, from the repository root with uv available, run the following. The expected case is round 549 with both planes. The preview must match both archived 2D fields and preserve both endpoints with no clipping in stable mode.
 
 ```bash
 uv venv --python 3.11

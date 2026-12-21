@@ -90,7 +90,7 @@ with h5py.File("examples/eithost/case/paper_inputs.h5", "r") as f:
             g["reference"][:], g["target"][:], weights=g["weights"][:],
             blocks=g["block"][:], stream=label,
         ))
-display = Pseudo3D(neighbors=8)
+display = Pseudo3D()
 volume = display.reconstruct(*images, layers=5)
 print(volume.values.shape, volume.relative_variance.shape)
 ```
@@ -110,14 +110,28 @@ from pyeidors.api import interpolate_pseudo3d
 volume = interpolate_pseudo3d(
     lower.nodes, lower.cells, np.stack([lower.change, upper.change]),
     source_z=(-1, 1), display_z=[-1, -0.4, 0.0, 0.5, 1],
-    quality=[lower.quality, upper.quality], neighbors=8,
+    quality=[lower.quality, upper.quality],
 )
 xyz, tetrahedra, values, variance = volume.as_tetrahedra()
 ```
 
 - `reconstruct_pseudo3d` uses conductivity by default. Use `field="change"` for differences. The two images must share coordinates, cell ordering, background and input mode. The application must pair times and align geometry. For complex images choose a real component, imaginary component or magnitude explicitly and pass arrays.
-- Use the same length scale for `source_z` and the mesh, lower plane first. Set a uniform layer count or provide strictly increasing `display_z` including both endpoints. Defaults are five layers, eight neighbors, `spatial_range=2.5` and `axial_range=1.0`. Reuse `Pseudo3D` to cache geometry and weights.
+- Use the same length scale for `source_z` and the mesh, lower plane first. Set a uniform layer count or provide strictly increasing `display_z` including both endpoints. Defaults are five layers, three neighbors, `spatial_range=2.5` and `axial_range=1.0`. Reuse `Pseudo3D` to cache geometry and weights.
 - `values` and `relative_variance` have shape `(layers, cells)`. Endpoints preserve their inputs and have zero interpolation variance. Middle values are estimates without cross-plane observations. `as_tetrahedra()` returns the display volume and values between neighboring planes. HDF5 retains the original planes.
+
+### Interpolation and display
+
+`Pseudo3D()` uses the same stable three-site default as EitHost. `Pseudo3D(neighbors=8)` uses a wider neighborhood with a positive semidefinite geometric embedding. For the historical round 549 comparison, select `Pseudo3D(interpolation_mode="archive")`. It retains the original eight-site graph metric and variance calculation, which can introduce speckles in the interior. Both modes preserve the two inputs exactly. `measurements.py --verify` checks the historical result separately and exports stable fields by default. Add `--archive-kriging` with a distinct output directory to export the historical fields.
+
+In JSON set `interpolation_mode` inside `display` for `pseudo3d` or `options` for `interpolate`. In a worker HDF5 request the optional setting belongs in `config_json`. Output metadata records `interpolation_mode`, `neighborhood_size`, `max_abs_weight` and `guarded_values` (the count clipped to local extrema).
+
+```python
+from pyeidors.api import project_cells_to_nodes
+nodal = project_cells_to_nodes(volume.nodes, volume.cells, volume.values)
+print(nodal.shape, volume.metadata["interpolation_mode"])
+```
+
+The function accepts real or complex arrays of shape `(cells,)` or `(planes, cells)` and weights by triangle area or tetrahedron volume. SVG interpolates the resulting nodes continuously. VTU includes a `display_*` field in `PointData`. Use the original HDF5 arrays or VTU `CellData` for quantitative work.
 
 ### Volumetric CEM
 

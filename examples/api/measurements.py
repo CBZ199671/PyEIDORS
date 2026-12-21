@@ -11,7 +11,7 @@ from pyeidors.api import Solver2D, reconstruct_pseudo3d
 CASE = Path(__file__).resolve().parents[1] / "eithost/case"
 
 
-def solve():
+def solve(*, interpolation_mode="stable"):
     solver = Solver2D(method="noser", alpha=0.01)
     planes = []
     with h5py.File(CASE / "paper_inputs.h5", "r") as data:
@@ -26,7 +26,9 @@ def solve():
             )
             planes.append(image)
             print(label, image.metadata["dynamic_kalman_update_count"], "updates")
-    volume = reconstruct_pseudo3d(*planes, layers=5)
+    volume = reconstruct_pseudo3d(
+        *planes, layers=5, interpolation_mode=interpolation_mode
+    )
     return planes, volume
 
 
@@ -36,14 +38,32 @@ def main():
     parser.add_argument(
         "--verify", action="store_true", help="Compare fields after computation"
     )
+    parser.add_argument(
+        "--archive-kriging",
+        action="store_true",
+        help="Export the historical eight-site interpolation instead of the stable display",
+    )
     args = parser.parse_args()
-    planes, volume = solve()
+    mode = "archive" if args.archive_kriging else "stable"
+    planes, volume = solve(interpolation_mode=mode)
+    print("Exporting", mode, "Kriging,", volume.metadata["neighborhood_size"], "sites")
+    np.testing.assert_array_equal(
+        volume.values[[0, -1]], [plane.conductivity for plane in planes]
+    )
+    np.testing.assert_array_equal(volume.relative_variance[[0, -1]], 0)
     for name, field in zip(("lower", "upper"), planes):
         field.save(args.output / (name + ".svg"))
         field.save(args.output / (name + ".h5"))
     for extension in ("svg", "h5", "vtu"):
         volume.save(args.output / ("layers." + extension))
     if args.verify:
+        # The paper's intermediate planes used a different covariance.
+        # Recompute them separately. Never copy reference cells into the export.
+        historical = (
+            volume
+            if args.archive_kriging
+            else reconstruct_pseudo3d(*planes, interpolation_mode="archive")
+        )
         with h5py.File(CASE / "paper_reference.h5", "r") as reference:
             for prefix, image in zip(("lower/", "upper/"), planes):
                 for key in ("raw_conductivity", "conductivity"):
@@ -52,14 +72,16 @@ def main():
                     np.testing.assert_allclose(actual, expected, atol=1e-9, rtol=0)
                     print(prefix + key, "max error", np.abs(actual - expected).max())
             for key, actual in (
-                ("values", volume.values),
-                ("variance", volume.relative_variance),
-                ("display_z", volume.z),
+                ("values", historical.values),
+                ("variance", historical.relative_variance),
+                ("display_z", historical.z),
             ):
                 expected = reference[key][:]
                 np.testing.assert_allclose(actual, expected, atol=1e-9, rtol=0)
                 print(key, "max error", np.abs(actual - expected).max())
-        print("PASS: archived measurements, two 2D fields and their five-layer display")
+        print(
+            "PASS: both measured 2D fields and the separate historical five-layer check"
+        )
     print("Output", args.output.resolve())
 
 

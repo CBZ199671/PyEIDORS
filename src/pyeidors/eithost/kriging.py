@@ -141,7 +141,7 @@ def _weights(distances, t, axial, nugget, *, paper=False):
         # Validate the covariance after the optional radial embedding.
         if paper:
             cov[:, idx, idx] += 1e-9
-        elif k > 3:
+        else:
             np.linalg.cholesky(cov)
         matrix[:, :m, :m] = cov
         matrix[:, :m, m:] = drift
@@ -169,7 +169,13 @@ def _weights(distances, t, axial, nugget, *, paper=False):
 
 
 class Interpolator:
-    """A reusable two-plane operator. Geometry and solves stay in the worker."""
+    """Reusable, mesh-independent Kriging. Only explicit archive mode uses the old kernel."""
+
+    @classmethod
+    def from_mode(cls, mode):
+        if mode not in ("stable", "archive"):
+            raise ValueError("interpolation_mode must be 'stable' or 'archive'")
+        return cls(paper=mode == "archive")
 
     def __init__(self, *, paper=False):
         self.paper = paper
@@ -292,6 +298,7 @@ class Interpolator:
         var = np.zeros_like(mean)
         mean[0], mean[-1] = v
         guarded = 0
+        max_weight = 0.0
         if len(out) > 2:
             if plan_hit:
                 self._plans.move_to_end(plan_key)
@@ -316,6 +323,7 @@ class Interpolator:
                     ):
                         self._plans.popitem(last=False)
             _, weights, interior = self.plan
+            max_weight = float(max(weights.max(), -weights.min()))
             local = v[:, sites].transpose(1, 0, 2).reshape(n, 2 * k)
             estimate = np.einsum("nkt,nk->tn", weights, local)
             # Bound overshoot by observed extrema over the same local support.
@@ -338,6 +346,8 @@ class Interpolator:
             if self.paper
             else "mesh_shortest_path",
             "paper_convention": self.paper,
+            "interpolation_mode": "archive" if self.paper else "stable",
+            "max_abs_weight": max_weight,
             "geometry_cache_hit": geometry_hit,
             "plan_cache_hit": plan_hit,
             "layer_quality_effective": effective.tolist(),

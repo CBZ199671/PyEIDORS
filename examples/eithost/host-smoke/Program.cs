@@ -203,7 +203,7 @@ if (paper)
     }
     var filteredLower=await RunPlane("lower","EIT-01");
     var filteredUpper=await RunPlane("upper","EIT-02");
-    var paperRequest=LayeredPseudo3dInterpolator.CreateKrigingRequest(filteredLower,filteredUpper,neighborhoodSize:8);
+    var paperRequest=LayeredPseudo3dInterpolator.CreateKrigingRequest(filteredLower,filteredUpper);
     var calculated=await pseudo.InterpolatePseudo3dAsync(paperRequest,ct);
     var display=LayeredPseudo3dInterpolator.ComposeKriging(filteredLower,filteredUpper,paperRequest,calculated);
     Check(display.Conductivity.Length==31800,"paper volume topology");
@@ -222,8 +222,33 @@ if (paper)
         Compare(name+"/conductivity",src.Result.Conductivity);
         Compare(name+"/image_quality_score",new double[]{src.Result.ImageQualityScore!.Value});
     }
-    Compare("values",calculated.DisplayLayerValues);
-    Compare("variance",calculated.RelativeVariance,1e-8);
+    using var provenance=JsonDocument.Parse(calculated.MetadataJson);
+    Check(provenance.RootElement.GetProperty("interpolation_mode").GetString()=="stable" &&
+          provenance.RootElement.GetProperty("neighborhood_size").GetInt32()==3 &&
+          provenance.RootElement.GetProperty("guarded_values").GetInt32()==0, "stable interpolation");
+    double Jump(double[,] fields,int layer)
+    {
+        var owners=new Dictionary<(int,int),int>();
+        int count=0;
+        double sum=0;
+        for(int i=0;i<paperRequest.CellConnectivity.GetLength(0);i++)
+        for(int edge=0;edge<3;edge++)
+        {
+            int a=paperRequest.CellConnectivity[i,edge], b=paperRequest.CellConnectivity[i,(edge+1)%3];
+            var pair=(Math.Min(a,b),Math.Max(a,b));
+            if(owners.TryAdd(pair,i)) continue;
+            double diff=fields[layer,i]-fields[layer,owners[pair]];
+            sum+=diff*diff;
+            count++;
+        }
+        return Math.Sqrt(sum/count);
+    }
+    var before=Jump(expected.Dataset("/values").Read<double[,]>(),2);
+    var after=Jump(calculated.DisplayLayerValues,2);
+    Console.WriteLine($"Mid-plane shared-edge RMS, archive {before:G5}, stable {after:G5}");
+    Check(after < 0.3*before && after>0, "mid-plane continuity");
+    Check(display.MeanRelativeVariance is > 0 and <= 1, "stable variance");
+    // Historical interior values are verified separately by measurements.py --verify.
     Compare("display_z",display.DisplayLayerZ);
 }
 Console.WriteLine("PASS");
